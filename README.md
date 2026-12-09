@@ -4,6 +4,14 @@ A standalone, zero-dependency interactive system architecture diagram for a **Mu
 
 **Live GitHub Pages URL:** https://balajinatarajan.github.io/ssa-architecture/
 
+## Documentation
+
+| Document | Audience | Summary |
+| --- | --- | --- |
+| [Elevator Pitch](docs/elevator-pitch.md) | Executives, Investors, Partners | One-liner, 30s & 60s pitches, and domain-specific proof hooks |
+| [Business One-Pager](docs/business-one-pager.md) | Product, Business & Strategy | Problem, 4-tier solution, Closed Economic Loop, vertical unit economics & adoption path |
+| [Technical One-Pager](docs/technical-one-pager.md) | Architects & Engineers | System diagram, 6-hook `DomainPlugin` contract, Survival FSM, flow topology & security guarantees |
+
 ## Architecture Overview
 
 - **Tier 1 — Fleet Control Plane**: Fleet Dashboard & Kill Switch (`dry_run | shadow | live`), Observability & Cost Ledger (`Langfuse / LangSmith`), Shared State & Vector DB (`Supabase Postgres + pgvector` partitioned by `agent_id`).
