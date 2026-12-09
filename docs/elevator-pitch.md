@@ -1,6 +1,6 @@
 # Elevator Pitch — Multi-Domain Self-Sustaining Agent (SSA) Platform
 
-> **Interactive System Architecture:** [balajinatarajan.github.io/ssa-architecture](https://balajinatarajan.github.io/ssa-architecture/)
+> **Interactive System Architecture:** [balajinatarajan.github.io/ssa-architecture/architecture.html](https://balajinatarajan.github.io/ssa-architecture/architecture.html) | **Companion Docs:** [Business One-Pager](business-one-pager.md) · [Technical One-Pager](technical-one-pager.md)
 
 ---
 

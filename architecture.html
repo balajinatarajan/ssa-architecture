@@ -1,0 +1,3037 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSA Platform — Interactive 4-Tier System Architecture</title>
+  <meta name="description" content="Interactive 4-tier system architecture diagram for a Multi-Domain Self-Sustaining Agent (SSA) platform featuring Fleet Control Plane, Shared SSA Core Kernel, 6 Pluggable DomainPlugin Hooks, Isolated Domain Workers, and a Closed Economic Loop." />
+  <style>
+    :root {
+      /* Light Theme — Architectural Paper & Ink */
+      --bg-page: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-surface-subtle: #f0f2f5;
+      --bg-tier: #fbfcfd;
+      --bg-card: #ffffff;
+      --bg-card-hover: #fcfdfe;
+      --bg-control: #eef0f4;
+      --bg-code: #f4f6f8;
+
+      --text-primary: #11161f;
+      --text-secondary: #4a5568;
+      --text-muted: #6b7688;
+      --text-inverse: #ffffff;
+
+      --border-subtle: #e4e7ee;
+      --border-default: #d4d9e3;
+      --border-strong: #9aa5b8;
+
+      /* Functional Semantic Accents (Zero Purple) */
+      --accent-control: #2563eb;
+      --accent-control-bg: rgba(37, 99, 235, 0.08);
+      --accent-control-border: rgba(37, 99, 235, 0.35);
+
+      --accent-data: #0d9488;
+      --accent-data-bg: rgba(13, 148, 136, 0.08);
+      --accent-data-border: rgba(13, 148, 136, 0.35);
+
+      --accent-economic: #059669;
+      --accent-economic-bg: rgba(5, 150, 105, 0.09);
+      --accent-economic-border: rgba(5, 150, 105, 0.38);
+
+      --mode-growth: #059669;
+      --mode-growth-bg: rgba(5, 150, 105, 0.11);
+      --mode-conservation: #b45309;
+      --mode-conservation-bg: rgba(217, 119, 6, 0.12);
+      --mode-hibernate: #b91c1c;
+      --mode-hibernate-bg: rgba(220, 38, 38, 0.11);
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+      --shadow-selected: 0 0 0 2px var(--text-primary), 0 6px 18px rgba(15, 23, 42, 0.09);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+      --transition-med: 240ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    [data-theme="dark"] {
+      /* Dark Theme — Refined Obsidian & Slate (Zero Purple) */
+      --bg-page: #0c0f13;
+      --bg-surface: #13171e;
+      --bg-surface-subtle: #191f28;
+      --bg-tier: #11151b;
+      --bg-card: #171c24;
+      --bg-card-hover: #1d232e;
+      --bg-control: #1a2029;
+      --bg-code: #0f1319;
+
+      --text-primary: #edf1f7;
+      --text-secondary: #a2aebf;
+      --text-muted: #768396;
+      --text-inverse: #0c0f13;
+
+      --border-subtle: #202733;
+      --border-default: #2b3444;
+      --border-strong: #4a576c;
+
+      --accent-control: #60a5fa;
+      --accent-control-bg: rgba(96, 165, 250, 0.12);
+      --accent-control-border: rgba(96, 165, 250, 0.4);
+
+      --accent-data: #2dd4bf;
+      --accent-data-bg: rgba(45, 212, 191, 0.11);
+      --accent-data-border: rgba(45, 212, 191, 0.4);
+
+      --accent-economic: #34d399;
+      --accent-economic-bg: rgba(52, 211, 153, 0.12);
+      --accent-economic-border: rgba(52, 211, 153, 0.42);
+
+      --mode-growth: #34d399;
+      --mode-growth-bg: rgba(52, 211, 153, 0.14);
+      --mode-conservation: #fbbf24;
+      --mode-conservation-bg: rgba(251, 191, 36, 0.14);
+      --mode-hibernate: #f87171;
+      --mode-hibernate-bg: rgba(248, 113, 113, 0.15);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --shadow-selected: 0 0 0 2px var(--text-primary), 0 8px 20px rgba(0, 0, 0, 0.42);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ================= HEADER ================= */
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: nowrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .site-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 14px;
+      border-left: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-subtle);
+    }
+
+    .nav-link[aria-current="page"] {
+      color: var(--text-primary);
+      background: var(--bg-control);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-right: 12px;
+      margin-right: 4px;
+      border-right: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .legend-line {
+      width: 16px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-line.control { background: var(--accent-control); }
+    .legend-line.data { background: var(--accent-data); }
+    .legend-line.economic { background: var(--accent-economic); }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* ================= CONTROL BAR ================= */
+    .control-bar-wrap {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .control-bar {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 24px;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-control);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .seg-btn.flow-control[aria-pressed="true"] { color: var(--accent-control); }
+    .seg-btn.flow-data[aria-pressed="true"] { color: var(--accent-data); }
+    .seg-btn.flow-economic[aria-pressed="true"] { color: var(--accent-economic); }
+
+    .seg-btn.mode-growth[aria-pressed="true"] {
+      background: var(--mode-growth-bg);
+      color: var(--mode-growth);
+      box-shadow: none;
+    }
+
+    .seg-btn.mode-conservation[aria-pressed="true"] {
+      background: var(--mode-conservation-bg);
+      color: var(--mode-conservation);
+      box-shadow: none;
+    }
+
+    .seg-btn.mode-hibernate[aria-pressed="true"] {
+      background: var(--mode-hibernate-bg);
+      color: var(--mode-hibernate);
+      box-shadow: none;
+    }
+
+    .flow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .flow-dot.control { background: var(--accent-control); }
+    .flow-dot.data { background: var(--accent-data); }
+    .flow-dot.economic { background: var(--accent-economic); }
+
+    /* Runway Slider */
+    .runway-sim {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .runway-sim input[type="range"] {
+      width: 88px;
+      accent-color: var(--text-primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .runway-readout {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      min-width: 72px;
+      text-align: right;
+    }
+
+    /* ================= TELEMETRY STRIP ================= */
+    .telemetry-strip {
+      max-width: 1580px;
+      margin: 16px auto 0;
+      padding: 0 24px;
+    }
+
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .telemetry-cell {
+      background: var(--bg-surface);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .telemetry-key {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .telemetry-val {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .telemetry-val.mode-growth { color: var(--mode-growth); }
+    .telemetry-val.mode-conservation { color: var(--mode-conservation); }
+    .telemetry-val.mode-hibernate { color: var(--mode-hibernate); }
+
+    /* ================= MAIN WORKSPACE ================= */
+    .workspace {
+      max-width: 1580px;
+      margin: 16px auto 32px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 370px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ================= DIAGRAM CANVAS ================= */
+    .diagram-shell {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 154px 20px 48px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .diagram-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .diagram-svg .wire-hit {
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .tiers-stack {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    /* Tier Band */
+    .tier-band {
+      background: var(--bg-tier);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 14px 14px;
+      position: relative;
+    }
+
+    .tier-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+
+    .tier-label-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tier-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-control);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tier-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .tier-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Node Grids per Tier */
+    .grid-tier-1 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-tier-2 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-tier-3 {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-tier-4 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    /* Component Node Card */
+    .arch-node {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      width: 100%;
+      padding: 11px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition:
+        transform var(--transition-fast),
+        border-color var(--transition-fast),
+        background-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        opacity var(--transition-med);
+      gap: 5px;
+      min-height: 86px;
+    }
+
+    .arch-node:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .arch-node:focus-visible {
+      outline: none;
+      box-shadow: var(--shadow-selected);
+    }
+
+    .arch-node.is-selected {
+      border-color: var(--text-primary);
+      box-shadow: var(--shadow-selected);
+      z-index: 3;
+    }
+
+    .arch-node.is-dimmed {
+      opacity: 0.38;
+    }
+
+    .arch-node.is-paused {
+      border-style: dashed;
+    }
+
+    .node-top {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .node-title {
+      font-size: 12.5px;
+      font-weight: 650;
+      line-height: 1.25;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .node-subtitle {
+      font-size: 11.2px;
+      line-height: 1.38;
+      color: var(--text-secondary);
+    }
+
+    .node-tags {
+      margin-top: auto;
+      padding-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .chip.mode-growth {
+      background: var(--mode-growth-bg);
+      color: var(--mode-growth);
+      border-color: transparent;
+    }
+    .chip.mode-conservation {
+      background: var(--mode-conservation-bg);
+      color: var(--mode-conservation);
+      border-color: transparent;
+    }
+    .chip.mode-hibernate {
+      background: var(--mode-hibernate-bg);
+      color: var(--mode-hibernate);
+      border-color: transparent;
+    }
+
+    .chip.flow-control {
+      background: var(--accent-control-bg);
+      color: var(--accent-control);
+      border-color: transparent;
+    }
+    .chip.flow-data {
+      background: var(--accent-data-bg);
+      color: var(--accent-data);
+      border-color: transparent;
+    }
+    .chip.flow-economic {
+      background: var(--accent-economic-bg);
+      color: var(--accent-economic);
+      border-color: transparent;
+    }
+
+    /* Hook-specific styling in Tier 3 */
+    .hook-node {
+      min-height: 98px;
+      padding: 10px 9px;
+    }
+
+    .hook-step {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hook-fn {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    /* Inline Kill Switch Posture Selector inside Fleet Dashboard */
+    .posture-switch {
+      display: inline-flex;
+      gap: 2px;
+      background: var(--bg-control);
+      padding: 2px;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      margin-top: 2px;
+    }
+
+    .posture-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .posture-pill:hover {
+      color: var(--text-primary);
+    }
+
+    .posture-pill.active[data-posture="dry_run"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .posture-pill.active[data-posture="shadow"] {
+      background: var(--mode-conservation-bg);
+      color: var(--mode-conservation);
+    }
+
+    .posture-pill.active[data-posture="live"] {
+      background: var(--mode-growth-bg);
+      color: var(--mode-growth);
+    }
+
+    /* Closed Economic Loop Right-Rail Interactive Pill */
+    .econ-rail-badge {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 8;
+      width: 98px;
+      padding: 10px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-economic-border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-med);
+    }
+
+    .econ-rail-badge:hover {
+      transform: translateY(calc(-50% - 1px));
+      box-shadow: var(--shadow-md);
+    }
+
+    .econ-rail-badge.is-selected {
+      border-color: var(--accent-economic);
+      box-shadow: 0 0 0 2px var(--accent-economic), var(--shadow-md);
+    }
+
+    .econ-rail-badge.is-dimmed {
+      opacity: 0.32;
+    }
+
+    .econ-rail-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-economic);
+      line-height: 1.25;
+    }
+
+    .econ-rail-steps {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .econ-rail-steps span {
+      display: block;
+    }
+
+    .econ-rail-arrow {
+      color: var(--accent-economic);
+      font-weight: 700;
+    }
+
+    /* SVG Wire Styling */
+    .wire-path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity var(--transition-med), stroke-width var(--transition-fast);
+    }
+
+    .wire-label-bg {
+      fill: var(--bg-surface);
+      stroke: var(--border-subtle);
+      stroke-width: 1;
+      transition: opacity var(--transition-med);
+    }
+
+    .wire-label-text {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+      transition: opacity var(--transition-med);
+    }
+
+    .wire-pulse {
+      stroke-dasharray: 5 11;
+      animation: flowDash 1.35s linear infinite;
+    }
+
+    .wire-pulse.slow {
+      animation-duration: 2.6s;
+    }
+
+    .wire-pulse.paused {
+      animation-play-state: paused;
+      opacity: 0 !important;
+    }
+
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -32;
+      }
+    }
+
+    /* ================= INSPECTOR PANEL ================= */
+    .inspector {
+      position: sticky;
+      top: 66px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 148px);
+    }
+
+    .inspector-head {
+      padding: 15px 18px 13px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-tier);
+    }
+
+    .inspector-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .inspector-tier {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .inspector-role {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .inspector-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .insp-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .insp-heading {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .insp-box {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .insp-code {
+      margin: 0;
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.52;
+      color: var(--text-primary);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .insp-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12.2px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .insp-list li strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .flow-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .flow-link-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 11.8px;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .flow-link-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .flow-link-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .flow-link-target {
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .flow-link-desc {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .inspector-foot {
+      padding: 10px 18px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-tier);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ================= FOOTER ================= */
+    .app-footer {
+      max-width: 1580px;
+      margin: 0 auto 28px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .kbd-hints {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1260px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .inspector {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .telemetry-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .diagram-shell {
+        padding: 16px;
+      }
+
+      .diagram-svg {
+        display: none;
+      }
+
+      .econ-rail-badge {
+        position: static;
+        transform: none;
+        width: 100%;
+        margin-top: 16px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .econ-rail-badge:hover {
+        transform: none;
+      }
+
+      .econ-rail-steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .econ-rail-steps span {
+        display: inline;
+      }
+
+      .grid-tier-1,
+      .grid-tier-4 {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-tier-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-tier-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .legend-inline {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header-inner,
+      .control-bar,
+      .telemetry-strip,
+      .workspace,
+      .app-footer {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .grid-tier-2,
+      .grid-tier-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= HEADER ================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <h1 class="brand-title"><a href="./">SSA Platform Architecture</a></h1>
+        <nav class="site-nav" aria-label="Documentation navigation">
+          <a class="nav-link" href="./">Elevator Pitch</a>
+          <a class="nav-link" href="architecture.html" aria-current="page">Interactive Architecture</a>
+          <a class="nav-link" href="business-one-pager.html">Business One-Pager</a>
+          <a class="nav-link" href="technical-one-pager.html">Technical One-Pager</a>
+        </nav>
+      </div>
+      <div class="header-actions">
+        <div class="legend-inline" aria-label="Flow legend">
+          <span class="legend-item"><span class="legend-line control"></span>Control</span>
+          <span class="legend-item"><span class="legend-line data"></span>Data / Memory</span>
+          <span class="legend-item"><span class="legend-line economic"></span>Economic Loop</span>
+        </div>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light or dark theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= INTERACTIVE CONTROL BAR ================= -->
+  <section class="control-bar-wrap" aria-label="Architecture controls">
+    <div class="control-bar">
+      <!-- Domain Lens Switcher -->
+      <div class="control-group">
+        <span class="control-label">Domain Lens</span>
+        <div class="segmented" role="group" aria-label="Domain lens switcher" id="domain-switcher">
+          <button class="seg-btn" type="button" data-domain="generic" aria-pressed="true">Generic Core</button>
+          <button class="seg-btn" type="button" data-domain="trading" aria-pressed="false">Trading</button>
+          <button class="seg-btn" type="button" data-domain="commerce" aria-pressed="false">Agentic Commerce</button>
+          <button class="seg-btn" type="button" data-domain="affiliate" aria-pressed="false">Affiliate Marketing</button>
+          <button class="seg-btn" type="button" data-domain="microapi" aria-pressed="false">Paid Micro-API</button>
+        </div>
+      </div>
+
+      <!-- Flow Filter -->
+      <div class="control-group">
+        <span class="control-label">Flow Filter</span>
+        <div class="segmented" role="group" aria-label="Flow filter" id="flow-switcher">
+          <button class="seg-btn" type="button" data-flow="all" aria-pressed="true">All</button>
+          <button class="seg-btn flow-control" type="button" data-flow="control" aria-pressed="false"><span class="flow-dot control"></span>Control</button>
+          <button class="seg-btn flow-data" type="button" data-flow="data" aria-pressed="false"><span class="flow-dot data"></span>Data/Memory</button>
+          <button class="seg-btn flow-economic" type="button" data-flow="economic" aria-pressed="false"><span class="flow-dot economic"></span>Economic Loop</button>
+        </div>
+      </div>
+
+      <!-- Survival Mode Simulator -->
+      <div class="control-group">
+        <span class="control-label">Survival Mode</span>
+        <div class="segmented" role="group" aria-label="Survival mode simulator" id="survival-switcher">
+          <button class="seg-btn mode-growth" type="button" data-survival="GROWTH" aria-pressed="true">GROWTH</button>
+          <button class="seg-btn mode-conservation" type="button" data-survival="CONSERVATION" aria-pressed="false">CONSERVATION</button>
+          <button class="seg-btn mode-hibernate" type="button" data-survival="HIBERNATE" aria-pressed="false">HIBERNATE</button>
+        </div>
+        <label class="runway-sim" title="Simulate remaining treasury runway days">
+          <span>Runway</span>
+          <input id="runway-slider" type="range" min="0" max="120" value="84" aria-label="Simulated treasury runway in days" />
+          <span class="runway-readout" id="runway-readout">84 days</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LIVE TELEMETRY STRIP ================= -->
+  <section class="telemetry-strip" aria-label="Simulated fleet runtime telemetry">
+    <div class="telemetry-bar">
+      <div class="telemetry-cell">
+        <span class="telemetry-key">Active Domain Plugin</span>
+        <span class="telemetry-val" id="stat-domain">Generic Core (Reference)</span>
+      </div>
+      <div class="telemetry-cell">
+        <span class="telemetry-key">Survival Posture</span>
+        <span class="telemetry-val mode-growth" id="stat-survival">GROWTH · 84d Runway</span>
+      </div>
+      <div class="telemetry-cell">
+        <span class="telemetry-key">Heartbeat &amp; Model Mix</span>
+        <span class="telemetry-val" id="stat-cadence">30s · 65% Frontier / 35% Small</span>
+      </div>
+      <div class="telemetry-cell">
+        <span class="telemetry-key">Policy Spend Cap &amp; Posture</span>
+        <span class="telemetry-val" id="stat-policy">100% Cap · LIVE Actuation</span>
+      </div>
+      <div class="telemetry-cell">
+        <span class="telemetry-key">Closed Economic Loop</span>
+        <span class="telemetry-val" id="stat-econ">Net +$42/d · Auto-Fund</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="workspace">
+    <!-- Left: Interactive 4-Tier Architecture Canvas -->
+    <section class="diagram-shell" id="diagram-shell" aria-label="Interactive 4-Tier SSA System Architecture Diagram">
+      <svg class="diagram-svg" id="diagram-svg" aria-hidden="true"></svg>
+
+      <div class="tiers-stack" id="tiers-stack">
+        <!-- TIER 1: FLEET CONTROL PLANE -->
+        <div class="tier-band" data-tier="1">
+          <div class="tier-header">
+            <div class="tier-label-group">
+              <span class="tier-num">TIER 1</span>
+              <h2 class="tier-title">Fleet Control Plane</h2>
+            </div>
+            <span class="tier-meta">Multi-Agent Governance · Telemetry · Partitioned State</span>
+          </div>
+          <div class="grid-tier-1">
+            <button type="button" class="arch-node" id="node-fleet-dashboard" data-node="fleet-dashboard">
+              <div class="node-top">
+                <span class="node-title">Fleet Dashboard &amp; Kill Switch</span>
+              </div>
+              <span class="node-subtitle" data-sub="fleet-dashboard">Operator console, global halt &amp; per-agent execution posture</span>
+              <div class="posture-switch" role="group" aria-label="Execution posture switch" id="posture-switch">
+                <span class="posture-pill" role="button" tabindex="0" data-posture="dry_run" aria-pressed="false">dry_run</span>
+                <span class="posture-pill" role="button" tabindex="0" data-posture="shadow" aria-pressed="false">shadow</span>
+                <span class="posture-pill active" role="button" tabindex="0" data-posture="live" aria-pressed="true">live</span>
+              </div>
+            </button>
+
+            <button type="button" class="arch-node" id="node-observability-ledger" data-node="observability-ledger">
+              <div class="node-top">
+                <span class="node-title">Observability &amp; Cost Ledger</span>
+              </div>
+              <span class="node-subtitle" data-sub="observability-ledger">Langfuse / LangSmith traces, token &amp; tool cost attribution</span>
+              <div class="node-tags">
+                <span class="chip flow-data">OTel Traces</span>
+                <span class="chip flow-economic">Unit Cost</span>
+              </div>
+            </button>
+
+            <button type="button" class="arch-node" id="node-shared-db" data-node="shared-db">
+              <div class="node-top">
+                <span class="node-title">Shared State &amp; Vector DB</span>
+              </div>
+              <span class="node-subtitle" data-sub="shared-db">Supabase Postgres + pgvector partitioned by agent_id</span>
+              <div class="node-tags">
+                <span class="chip flow-data">RLS · agent_id</span>
+                <span class="chip">pgvector</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- TIER 2: SHARED SSA CORE KERNEL -->
+        <div class="tier-band" data-tier="2">
+          <div class="tier-header">
+            <div class="tier-label-group">
+              <span class="tier-num">TIER 2</span>
+              <h2 class="tier-title">Shared SSA Core Kernel</h2>
+            </div>
+            <span class="tier-meta">Domain-Agnostic Runtime · Adaptation · Financial Homeostasis</span>
+          </div>
+          <div class="grid-tier-2">
+            <button type="button" class="arch-node" id="node-heartbeat" data-node="heartbeat">
+              <div class="node-top">
+                <span class="node-title">Heartbeat &amp; Scheduler</span>
+              </div>
+              <span class="node-subtitle" data-sub="heartbeat">Adaptive cycle ticker, lease locks &amp; event wakes</span>
+              <div class="node-tags">
+                <span class="chip mode-growth" id="chip-heartbeat">30s tick</span>
+              </div>
+            </button>
+
+            <button type="button" class="arch-node" id="node-model-router" data-node="model-router">
+              <div class="node-top">
+                <span class="node-title">Model Router</span>
+              </div>
+              <span class="node-subtitle" data-sub="model-router">Dynamic small ↔ frontier routing by complexity &amp; budget</span>
+              <div class="node-tags">
+                <span class="chip flow-data" id="chip-router">small ↔ frontier</span>
+              </div>
+            </button>
+
+            <button type="button" class="arch-node" id="node-memory-store" data-node="memory-store">
+              <div class="node-top">
+                <span class="node-title">Memory &amp; Adaptation Store</span>
+              </div>
+              <span class="node-subtitle" data-sub="memory-store">Episodic recall, strategy playbooks &amp; policy updates</span>
+              <div class="node-tags">
+                <span class="chip flow-data">Episodic + Vector</span>
+              </div>
+            </button>
+
+            <button type="button" class="arch-node" id="node-policy-engine" data-node="policy-engine">
+              <div class="node-top">
+                <span class="node-title">Policy &amp; Guardrails Engine</span>
+              </div>
+              <span class="node-subtitle" data-sub="policy-engine">Hard spend caps, allowlists &amp; approval gate</span>
+              <div class="node-tags">
+                <span class="chip flow-control" id="chip-policy">100% Cap · Gate</span>
+              </div>
+            </button>
+
+            <button type="button" class="arch-node" id="node-treasury-engine" data-node="treasury-engine">
+              <div class="node-top">
+                <span class="node-title">Treasury &amp; Survival Engine</span>
+              </div>
+              <span class="node-subtitle" data-sub="treasury-engine">Runway FSM, burn telemetry &amp; auto-fund trigger</span>
+              <div class="node-tags">
+                <span class="chip mode-growth" id="chip-treasury">GROWTH · 84d</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- TIER 3: 6 PLUGGABLE DOMAINPLUGIN HOOKS -->
+        <div class="tier-band" data-tier="3">
+          <div class="tier-header">
+            <div class="tier-label-group">
+              <span class="tier-num">TIER 3</span>
+              <h2 class="tier-title">6 Pluggable DomainPlugin Hooks</h2>
+            </div>
+            <span class="tier-meta" id="tier3-meta">Contract: DomainPlugin&lt;GenericCore&gt; · Sequential Deterministic Lifecycle</span>
+          </div>
+          <div class="grid-tier-3">
+            <button type="button" class="arch-node hook-node" id="node-hook-sense" data-node="hook-sense">
+              <span class="hook-step">STEP 01</span>
+              <span class="hook-fn">1. sense()</span>
+              <span class="node-subtitle" data-sub="hook-sense">Ingest environment state, feeds &amp; delta events</span>
+              <div class="node-tags"><span class="chip flow-data">Signal</span></div>
+            </button>
+
+            <button type="button" class="arch-node hook-node" id="node-hook-propose" data-node="hook-propose">
+              <span class="hook-step">STEP 02</span>
+              <span class="hook-fn">2. propose()</span>
+              <span class="node-subtitle" data-sub="hook-propose">Draft ranked candidate actions via Router + Memory</span>
+              <div class="node-tags"><span class="chip" id="chip-propose">Active</span></div>
+            </button>
+
+            <button type="button" class="arch-node hook-node" id="node-hook-verify" data-node="hook-verify">
+              <span class="hook-step">STEP 03</span>
+              <span class="hook-fn">3. verify()</span>
+              <span class="node-subtitle" data-sub="hook-verify">Check caps, allowlists, invariants &amp; risk bounds</span>
+              <div class="node-tags"><span class="chip flow-control">Policy Gate</span></div>
+            </button>
+
+            <button type="button" class="arch-node hook-node" id="node-hook-execute" data-node="hook-execute">
+              <span class="hook-step">STEP 04</span>
+              <span class="hook-fn">4. execute()</span>
+              <span class="node-subtitle" data-sub="hook-execute">Dispatch approved actions to tools &amp; rails</span>
+              <div class="node-tags"><span class="chip mode-growth" id="chip-execute">LIVE</span></div>
+            </button>
+
+            <button type="button" class="arch-node hook-node" id="node-hook-collect" data-node="hook-collect">
+              <span class="hook-step">STEP 05</span>
+              <span class="hook-fn">5. collect()</span>
+              <span class="node-subtitle" data-sub="hook-collect">Settle earned revenue &amp; fees into agent wallet</span>
+              <div class="node-tags"><span class="chip flow-economic">Inflow</span></div>
+            </button>
+
+            <button type="button" class="arch-node hook-node" id="node-hook-evaluate" data-node="hook-evaluate">
+              <span class="hook-step">STEP 06</span>
+              <span class="hook-fn">6. evaluate()</span>
+              <span class="node-subtitle" data-sub="hook-evaluate">Score realized ROI, log traces &amp; refine memory</span>
+              <div class="node-tags"><span class="chip flow-data">Feedback</span></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- TIER 4: ISOLATED DOMAIN WORKER & EXTERNAL RAILS -->
+        <div class="tier-band" data-tier="4">
+          <div class="tier-header">
+            <div class="tier-label-group">
+              <span class="tier-num">TIER 4</span>
+              <h2 class="tier-title">Isolated Domain Worker &amp; External Rails</h2>
+            </div>
+            <span class="tier-meta">Sandboxed Execution · Per-Agent Custody · Auto-Funded Inference</span>
+          </div>
+          <div class="grid-tier-4">
+            <button type="button" class="arch-node" id="node-domain-tools" data-node="domain-tools">
+              <div class="node-top">
+                <span class="node-title">Domain Tools &amp; MCP Servers</span>
+              </div>
+              <span class="node-subtitle" data-sub="domain-tools">Sandboxed worker containers, scoped MCP servers &amp; APIs</span>
+              <div class="node-tags">
+                <span class="chip">MCP Sandbox</span>
+                <span class="chip flow-control">Allowlisted</span>
+              </div>
+            </button>
+
+            <button type="button" class="arch-node" id="node-agent-wallet" data-node="agent-wallet">
+              <div class="node-top">
+                <span class="node-title">Isolated Per-Agent Wallet / Payment Rail</span>
+              </div>
+              <span class="node-subtitle" data-sub="agent-wallet">x402 USDC smart wallet &amp; Stripe Connect / Issuing</span>
+              <div class="node-tags">
+                <span class="chip flow-economic">x402 USDC</span>
+                <span class="chip flow-economic">Stripe</span>
+              </div>
+            </button>
+
+            <button type="button" class="arch-node" id="node-llm-compute" data-node="llm-compute">
+              <div class="node-top">
+                <span class="node-title">LLM Gateway &amp; Cloud Compute</span>
+              </div>
+              <span class="node-subtitle" data-sub="llm-compute">Multi-provider LLM proxy &amp; metered container compute</span>
+              <div class="node-tags">
+                <span class="chip flow-economic" id="chip-compute">Auto-Funded</span>
+                <span class="chip flow-data">Metered</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated Closed Economic Loop Interactive Rail Badge -->
+      <button type="button" class="econ-rail-badge" id="node-economic-loop" data-node="economic-loop" aria-label="Inspect Closed Economic Loop">
+        <span class="econ-rail-title">Closed Economic Loop</span>
+        <div class="econ-rail-steps">
+          <span>5. collect()</span>
+          <span class="econ-rail-arrow">↓ Wallet</span>
+          <span>Treasury FSM</span>
+          <span class="econ-rail-arrow">↓ Auto-Fund</span>
+          <span>Compute &amp; LLM</span>
+        </div>
+      </button>
+    </section>
+
+    <!-- Right: Click-to-Inspect Details Panel -->
+    <aside class="inspector" id="inspector" aria-label="Component details inspector">
+      <div class="inspector-head">
+        <div class="inspector-kicker">
+          <span class="inspector-tier" id="insp-tier">TIER 2 · SHARED SSA CORE KERNEL</span>
+          <span class="chip mode-growth" id="insp-status">GROWTH</span>
+        </div>
+        <h2 class="inspector-title" id="insp-title">Treasury &amp; Survival Engine</h2>
+        <p class="inspector-role" id="insp-role"></p>
+      </div>
+
+      <div class="inspector-body">
+        <div class="insp-section">
+          <div class="insp-heading">
+            <span>Domain Lens Implementation</span>
+            <span class="chip" id="insp-domain-badge">Generic Core</span>
+          </div>
+          <div class="insp-box" id="insp-domain-detail"></div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-heading">
+            <span>Survival Mode &amp; Posture Impact</span>
+          </div>
+          <div class="insp-box" id="insp-survival-detail"></div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-heading">
+            <span>Interface Contract / Schema</span>
+          </div>
+          <pre class="insp-code" id="insp-contract"></pre>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-heading">
+            <span>Connected Flows (Click to Navigate)</span>
+          </div>
+          <div class="flow-links" id="insp-flows"></div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-heading">
+            <span>Guardrails &amp; Failure Recovery</span>
+          </div>
+          <ul class="insp-list" id="insp-guardrails"></ul>
+        </div>
+      </div>
+
+      <div class="inspector-foot">
+        <span>Click any node or flow rail to inspect</span>
+        <span id="insp-node-id" style="font-family: var(--font-mono);">treasury-engine</span>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <span>Standalone Self-Sustaining Agent (SSA) Reference Architecture · Zero External Dependencies</span>
+    <div class="kbd-hints">
+      <span><kbd>1</kbd>–<kbd>5</kbd> Domain</span>
+      <span><kbd>A</kbd> <kbd>C</kbd> <kbd>D</kbd> <kbd>E</kbd> Flow Filter</span>
+      <span><kbd>G</kbd> <kbd>V</kbd> <kbd>H</kbd> Survival Mode</span>
+      <span><kbd>T</kbd> Theme</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. DOMAIN LENS DATA MODEL
+         ===================================================================== */
+      const DOMAINS = {
+        generic: {
+          name: "Generic Core",
+          label: "Generic Core (Reference)",
+          contractName: "DomainPlugin<GenericCore>",
+          econSummary: "Net +$42/d · Auto-Fund",
+          econConservation: "Net +$4/d · Low-Burn",
+          econHibernate: "Net -$2/d · Collect Only",
+          subtitles: {
+            "fleet-dashboard": "Operator console, global halt & per-agent execution posture",
+            "observability-ledger": "Langfuse / LangSmith traces, token & tool cost attribution",
+            "shared-db": "Supabase Postgres + pgvector partitioned by agent_id",
+            "heartbeat": "Adaptive cycle ticker, lease locks & event wakes",
+            "model-router": "Dynamic small ↔ frontier routing by complexity & budget",
+            "memory-store": "Episodic recall, strategy playbooks & policy updates",
+            "policy-engine": "Hard spend caps, allowlists & approval gate",
+            "treasury-engine": "Runway FSM, burn telemetry & auto-fund trigger",
+            "hook-sense": "Ingest environment state, feeds & delta events",
+            "hook-propose": "Draft ranked candidate actions via Router + Memory",
+            "hook-verify": "Check caps, allowlists, invariants & risk bounds",
+            "hook-execute": "Dispatch approved actions to tools & rails",
+            "hook-collect": "Settle earned revenue & fees into agent wallet",
+            "hook-evaluate": "Score realized ROI, log traces & refine memory",
+            "domain-tools": "Sandboxed worker containers, scoped MCP servers & APIs",
+            "agent-wallet": "x402 USDC smart wallet & Stripe Connect / Issuing",
+            "llm-compute": "Multi-provider LLM proxy & metered container compute"
+          }
+        },
+        trading: {
+          name: "Trading",
+          label: "Trading (DeFi / Perps / Arb)",
+          contractName: "DomainPlugin<TradingAgent>",
+          econSummary: "PnL +$185/d · Auto-Fund",
+          econConservation: "Spreads +$28/d · Hedged",
+          econHibernate: "Flat · Yield Sweep Only",
+          subtitles: {
+            "fleet-dashboard": "Kill switch flattens open exposure; shadow runs paper fills",
+            "observability-ledger": "Slippage, fill latency, alpha decay & inference cost per trade",
+            "shared-db": "Positions, order intents & regime embeddings per agent_id",
+            "heartbeat": "Sub-minute funding/orderbook ticks & volatility event wakes",
+            "model-router": "Small models parse tick regimes; frontier reasons on macro/arb",
+            "memory-store": "Regime playbooks, failed slippage traces & venue reliability",
+            "policy-engine": "Max notional cap, venue allowlist, drawdown circuit breaker",
+            "treasury-engine": "Separates trading collateral from LLM/compute operating reserve",
+            "hook-sense": "Stream L2 orderbooks, funding rates & on-chain mempool state",
+            "hook-propose": "Generate delta-neutral arb, maker quotes or hedge orders",
+            "hook-verify": "Simulate slippage, check VaR, notional cap & venue allowlist",
+            "hook-execute": "Submit signed limit/RFQ orders via exchange & DEX MCPs",
+            "hook-collect": "Sweep realized USDC PnL, maker rebates & funding inflows",
+            "hook-evaluate": "Compare realized vs expected edge; penalize noisy signals",
+            "domain-tools": "Exchange REST/WS MCP, DEX router, on-chain simulator",
+            "agent-wallet": "Isolated USDC smart wallet (EIP-4337 / x402) w/ session keys",
+            "llm-compute": "Low-latency inference gateway + colocated worker containers"
+          }
+        },
+        commerce: {
+          name: "Agentic Commerce",
+          label: "Agentic Commerce (Procure & Fulfill)",
+          contractName: "DomainPlugin<CommerceAgent>",
+          econSummary: "Margin +$112/d · Auto-Fund",
+          econConservation: "Core SKUs +$19/d · Capped",
+          econHibernate: "Support & Settlement Only",
+          subtitles: {
+            "fleet-dashboard": "Halts live purchasing & storefront repricing across fleet",
+            "observability-ledger": "COGS, fulfillment SLA, refund rate & prompt cost per order",
+            "shared-db": "SKU catalog, buyer threads & vendor reliability per agent_id",
+            "heartbeat": "Inventory restock cycles, price checks & order webhooks",
+            "model-router": "Small models classify support/SKUs; frontier negotiates bundles",
+            "memory-store": "Supplier lead times, conversion winning copy & return causes",
+            "policy-engine": "Per-PO spend cap, approved supplier list, human gate > $500",
+            "treasury-engine": "Escrows COGS working capital & routes net margin to compute",
+            "hook-sense": "Monitor storefront demand, competitor pricing & stock levels",
+            "hook-propose": "Propose repricing, supplier POs, or personalized offers",
+            "hook-verify": "Validate gross margin floor, vendor allowlist & card limits",
+            "hook-execute": "Issue supplier checkout, update catalog & dispatch fulfillment",
+            "hook-collect": "Capture Stripe Connect checkout payouts & rebate settlements",
+            "hook-evaluate": "Attribute net margin after returns, shipping & inference cost",
+            "domain-tools": "Shopify/ERP MCP, logistics tracker, supplier quote APIs",
+            "agent-wallet": "Stripe Connect payout account + Issuing virtual cards per agent",
+            "llm-compute": "Catalog vision/text LLM gateway + webhook worker pool"
+          }
+        },
+        affiliate: {
+          name: "Affiliate Marketing",
+          label: "Affiliate Marketing (Growth & Yield)",
+          contractName: "DomainPlugin<AffiliateAgent>",
+          econSummary: "EPC +$68/d · Auto-Fund",
+          econConservation: "Organic +$14/d · Ads Off",
+          econHibernate: "Link Tracking & Payouts",
+          subtitles: {
+            "fleet-dashboard": "Pauses ad spend & publishing; shadow tests landing variants",
+            "observability-ledger": "CAC, EPC, conversion attribution & content generation cost",
+            "shared-db": "Campaign metrics, keyword vectors & creative archive by agent_id",
+            "heartbeat": "SERP trend scans, bid pacing & daily attribution sync",
+            "model-router": "Small models score keywords/tags; frontier drafts deep guides",
+            "memory-store": "High-converting angles, channel CTR history & compliance rules",
+            "policy-engine": "Daily ad-spend cap, FTC disclosure lint, domain allowlist",
+            "treasury-engine": "Smooths Net-30 affiliate payout lag against daily LLM burn",
+            "hook-sense": "Ingest search trends, merchant offer payouts & click telemetry",
+            "hook-propose": "Propose comparison content, landing tests & bid adjustments",
+            "hook-verify": "Verify FTC disclosures, brand allowlist & CPA ceiling",
+            "hook-execute": "Publish pages via CMS MCP & update campaign budgets",
+            "hook-collect": "Reconcile affiliate network commissions & Stripe partner payouts",
+            "hook-evaluate": "Compute cohort ROAS vs LLM cost; prune negative-ROI pages",
+            "domain-tools": "CMS publisher MCP, SERP analytics, ad-network & link tracker",
+            "agent-wallet": "Stripe Connect payout rail + virtual ad-spend card w/ hard cap",
+            "llm-compute": "Batch content generation LLM gateway + edge static build pool"
+          }
+        },
+        microapi: {
+          name: "Paid Micro-API",
+          label: "Paid Micro-API (x402 Services)",
+          contractName: "DomainPlugin<MicroApiAgent>",
+          econSummary: "x402 Rev +$94/d · 4.2x Margin",
+          econConservation: "High-Margin Routes +$21/d",
+          econHibernate: "Cache-Only 402 Responses",
+          subtitles: {
+            "fleet-dashboard": "Controls route publishing, dynamic pricing & rate-limit posture",
+            "observability-ledger": "Per-endpoint p95 latency, x402 revenue vs inference COGS",
+            "shared-db": "Cached enrichments, caller quotas & schema vectors by agent_id",
+            "heartbeat": "Endpoint health checks, price rebalancing & demand discovery",
+            "model-router": "Routes simple API calls to small models; complex jobs to frontier",
+            "memory-store": "Cached query embeddings, recurring schemas & edge-case fixes",
+            "policy-engine": "Strict payload sanitization, upstream API caps & SSRF allowlist",
+            "treasury-engine": "Real-time x402 USDC stream auto-replenishes GPU & LLM credits",
+            "hook-sense": "Observe inbound x402 request mix, queue depth & price elasticity",
+            "hook-propose": "Select cache hit vs tool synthesis; propose per-call price tweaks",
+            "hook-verify": "Verify x402 payment proof, schema compliance & margin > 2x COGS",
+            "hook-execute": "Run enrichment/inference pipeline & return signed JSON response",
+            "hook-collect": "Settle instant HTTP 402 USDC micropayments per fulfilled call",
+            "hook-evaluate": "Track per-route unit margin, error rate & cache hit optimization",
+            "domain-tools": "Web/data enrichment MCP, headless parser, schema validator",
+            "agent-wallet": "x402 USDC receiving wallet w/ automated credit-topup sweep",
+            "llm-compute": "Multi-model inference router + autoscaling serverless workers"
+          }
+        }
+      };
+
+      /* =====================================================================
+         2. SURVIVAL MODE DATA MODEL
+         ===================================================================== */
+      const SURVIVAL_MODES = {
+        GROWTH: {
+          id: "GROWTH",
+          css: "mode-growth",
+          defaultRunway: 84,
+          cadenceChip: "30s tick",
+          cadenceSummary: "30s · 65% Frontier / 35% Small",
+          routerChip: "small ↔ frontier",
+          policyChip: "100% Cap · Gate",
+          capPct: "100% Cap",
+          computeChip: "Auto-Funded",
+          proposeChip: "Exploring",
+          proposePaused: false,
+          executePaused: false,
+          pulseSpeed: "normal",
+          summary: "Healthy runway (>45 days). Agent operates at full cadence, escalates complex proposals to frontier models, explores new strategies, and auto-reinvests surplus revenue into compute & LLM credits."
+        },
+        CONSERVATION: {
+          id: "CONSERVATION",
+          css: "mode-conservation",
+          defaultRunway: 24,
+          cadenceChip: "5m tick",
+          cadenceSummary: "5m · 15% Frontier / 85% Small",
+          routerChip: "Small Primary",
+          policyChip: "35% Tight Cap",
+          capPct: "35% Tight Cap",
+          computeChip: "Essential Only",
+          proposeChip: "High-ROI",
+          proposePaused: false,
+          executePaused: false,
+          pulseSpeed: "slow",
+          summary: "Constrained runway (10–45 days). Heartbeat throttles to 5m, Model Router shifts predominantly to small models, Policy slashes spend caps to 35% with mandatory approval gates on non-trivial outflows, and proposals prioritize proven high-margin collection paths."
+        },
+        HIBERNATE: {
+          id: "HIBERNATE",
+          css: "mode-hibernate",
+          defaultRunway: 4,
+          cadenceChip: "6h keepalive",
+          cadenceSummary: "6h · Deterministic Rules",
+          routerChip: "LLM Suspended",
+          policyChip: "Frozen · Safe",
+          capPct: "0% Outflow",
+          computeChip: "Standby Pool",
+          proposeChip: "Paused",
+          proposePaused: true,
+          executePaused: true,
+          pulseSpeed: "paused",
+          summary: "Critical runway (<10 days). Outbound capital actuation and frontier/small LLM reasoning pause to stop burn. Heartbeat drops to 6h keepalive, passively awaiting pending collect() receivables or an external treasury top-up to cross the wake threshold."
+        }
+      };
+
+      /* =====================================================================
+         3. COMPONENT CATALOG (17 NODES + CLOSED ECONOMIC LOOP)
+         ===================================================================== */
+      const NODES = {
+        "fleet-dashboard": {
+          tier: "TIER 1 · FLEET CONTROL PLANE",
+          title: "Fleet Dashboard & Kill Switch",
+          flows: ["control"],
+          role: "Global command surface for human operators overseeing all autonomous agents. Enforces instant fleet-wide or per-agent halt and controls execution posture (dry_run | shadow | live).",
+          contract: `interface KillSwitchPolicy {
+  agent_id: string | "*";
+  mode: "dry_run" | "shadow" | "live";
+  halt_all: boolean;
+  max_concurrency: number;
+  updated_by: string;
+}`,
+          guardrails: [
+            "<strong>Fail-Closed Kill Switch:</strong> Loss of control-plane lease forces workers into dry_run within 1 heartbeat.",
+            "<strong>Shadow Parity:</strong> Shadow mode executes sense() through verify() on real inputs but intercepts execute() before external side effects.",
+            "<strong>Signed Mode Transitions:</strong> Promoting an agent from shadow → live requires authenticated operator approval."
+          ],
+          domainDetails: {
+            generic: "Monitors fleet survival distribution, runway histograms, and active approval queues; lets operators flip any agent between dry_run, shadow, and live without redeploying.",
+            trading: "Provides an instant 'Flatten & Halt' emergency switch that cancels resting orders and blocks new exposure; shadow mode benchmarks strategy fills against live L2 books.",
+            commerce: "Halts outbound purchase orders and automated repricing immediately if margin anomalies spike; shadow mode validates repricing & vendor quotes without charging Issuing cards.",
+            affiliate: "Freezes paid media spend and automated CMS publishing on brand-safety alerts; shadow mode simulates bid pacing and creative scoring.",
+            microapi: "Toggles public x402 route availability, adjusts dynamic floor pricing, and isolates abusive traffic spikes without bringing down healthy agent routes."
+          },
+          survivalImpact: {
+            GROWTH: "Standard telemetry monitoring; human approval only required for actions exceeding Tier 2 Policy high-water marks.",
+            CONSERVATION: "Surfaces amber runway warnings on the fleet overview and routes capital-spending proposals to the operator approval queue.",
+            HIBERNATE: "Displays critical standby alert with one-click treasury top-up or safe decommission controls; enforces read-only posture."
+          }
+        },
+
+        "observability-ledger": {
+          tier: "TIER 1 · FLEET CONTROL PLANE",
+          title: "Observability & Cost Ledger",
+          flows: ["data", "economic"],
+          role: "Unified tracing and financial attribution layer (Langfuse / LangSmith). Records every prompt, tool call, latency span, and exact micro-cent cost tagged by agent_id and cycle_id.",
+          contract: `interface CycleTraceLedger {
+  trace_id: string;
+  agent_id: string;
+  hook: "sense" | "propose" | "verify" | "execute" | "collect" | "evaluate";
+  llm_cost_usd: number;
+  compute_cost_usd: number;
+  realized_revenue_usd: number;
+}`,
+          guardrails: [
+            "<strong>Zero Unattributed Spend:</strong> LLM Gateway rejects requests lacking valid agent_id + trace_id headers.",
+            "<strong>Burn Anomaly Trigger:</strong> Alerts Policy & Treasury immediately if rolling 1-hour token cost exceeds 3x baseline.",
+            "<strong>PII & Secret Redaction:</strong> Prompts and tool payloads are scrubbed prior to trace ingestion."
+          ],
+          domainDetails: {
+            generic: "Correlates Langfuse/LangSmith span trees directly against Treasury revenue records so operators can inspect exact ROI per autonomous cycle.",
+            trading: "Measures tick-to-order latency, expected vs. realized slippage, and inference cost as a percentage of net realized trading PnL.",
+            commerce: "Tracks support/negotiation token spend per order alongside supplier COGS, shipping variance, and customer refund rates.",
+            affiliate: "Joins LLM content-generation cost and ad spend against delayed affiliate network conversions to compute true cohort ROAS.",
+            microapi: "Monitors per-endpoint p95 latency, cache-hit savings, and exact gross margin per x402 paid request."
+          },
+          survivalImpact: {
+            GROWTH: "Full 100% span sampling with detailed prompt/response diffs and real-time strategy attribution.",
+            CONSERVATION: "Highlights highest-cost prompts and triggers model-downgrade recommendations to the Model Router.",
+            HIBERNATE: "Minimal keepalive logging only; preserves historical audit trail for post-mortem or revival."
+          }
+        },
+
+        "shared-db": {
+          tier: "TIER 1 · FLEET CONTROL PLANE",
+          title: "Shared State & Vector DB",
+          flows: ["data"],
+          role: "Multi-tenant persistence backbone built on Supabase Postgres + pgvector. Enforces strict tenant isolation via agent_id partitioning and Row-Level Security (RLS) policies.",
+          contract: `CREATE TABLE agent_memories (
+  id UUID PRIMARY KEY,
+  agent_id TEXT NOT NULL, -- Partition key + RLS
+  cycle_id BIGINT NOT NULL,
+  embedding VECTOR(1536),
+  outcome_score NUMERIC,
+  payload JSONB NOT NULL
+) PARTITION BY LIST (agent_id);`,
+          guardrails: [
+            "<strong>Partition & RLS Isolation:</strong> Agents authenticate with scoped JWTs restricted solely to their own agent_id partition.",
+            "<strong>Immutable Audit Tables:</strong> Financial ledger entries and kill-switch events are append-only.",
+            "<strong>Point-in-Time Recovery:</strong> Automated snapshots protect shared state against faulty adaptation writes."
+          ],
+          domainDetails: {
+            generic: "Stores agent configurations, durable checkpoint cursors, episodic pgvector embeddings, and reconciled cost/revenue snapshots.",
+            trading: "Persists open position state, historical fills, venue fee schedules, and market-regime feature vectors partitioned per trading agent.",
+            commerce: "Maintains SKU inventory snapshots, vendor SLAs, buyer conversation embeddings, and order reconciliation records per merchant agent.",
+            affiliate: "Indexes published URLs, keyword cluster embeddings, click/conversion attribution tables, and merchant offer catalogs.",
+            microapi: "Stores semantic response caches in pgvector, endpoint pricing tiers, caller rate-limit counters, and x402 settlement receipts."
+          },
+          survivalImpact: {
+            GROWTH: "Full vector indexing, real-time episodic writes, and high-frequency checkpointing enabled.",
+            CONSERVATION: "Batches non-critical writes and increases semantic cache TTLs to cut upstream LLM calls.",
+            HIBERNATE: "Freezes active writes; preserves compacted checkpoint state so the agent can resume cleanly when re-funded."
+          }
+        },
+
+        "heartbeat": {
+          tier: "TIER 2 · SHARED SSA CORE KERNEL",
+          title: "Heartbeat & Scheduler",
+          flows: ["control"],
+          role: "Orchestrates when each agent wakes to execute the 6-hook DomainPlugin cycle. Dynamically scales cadence based on the Treasury & Survival Engine's active state and incoming webhooks.",
+          contract: `interface HeartbeatConfig {
+  agent_id: string;
+  interval_ms: number; // 30_000 | 300_000 | 21_600_000
+  lease_ttl_ms: number;
+  event_triggers: string[];
+  jitter_ratio: number;
+}`,
+          guardrails: [
+            "<strong>Distributed Lease Lock:</strong> Prevents overlapping cycles or double-execution for the same agent_id.",
+            "<strong>Exponential Backoff:</strong> Consecutive hook failures automatically widen cycle intervals to prevent burn loops.",
+            "<strong>Kill-Switch Pre-Check:</strong> Validates Fleet Control Plane posture before every single cycle trigger."
+          ],
+          domainDetails: {
+            generic: "Drives periodic sense() → evaluate() ticks and event-driven wakeups while respecting survival mode budgets.",
+            trading: "Runs sub-minute ticks during liquid sessions and wakes immediately on funding-rate spikes or WebSocket fill events.",
+            commerce: "Schedules hourly pricing/inventory sweeps and wakes immediately on inbound Stripe checkout or supplier webhook events.",
+            affiliate: "Executes daily SERP/offer scans, periodic bid pacing checks, and asynchronous conversion reconciliation jobs.",
+            microapi: "Handles event-driven wakeups for inbound x402 HTTP requests alongside periodic pricing and cache-eviction maintenance ticks."
+          },
+          survivalImpact: {
+            GROWTH: "30s high-frequency cycle cadence + instant event wakeups enabled.",
+            CONSERVATION: "Throttled to 5m intervals; drops speculative polling wakes and focuses only on revenue-bearing triggers.",
+            HIBERNATE: "Drops to 6h minimal keepalive tick solely to check Treasury balance / pending receivables for wake conditions."
+          }
+        },
+
+        "model-router": {
+          tier: "TIER 2 · SHARED SSA CORE KERNEL",
+          title: "Model Router",
+          flows: ["data", "control"],
+          role: "Budget-aware inference dispatcher balancing fast, inexpensive small models against high-reasoning frontier models based on task complexity, uncertainty scores, and remaining survival runway.",
+          contract: `interface RouteDecision {
+  tier: "small" | "frontier" | "deterministic";
+  provider_model: string;
+  max_tokens: number;
+  escalate_if_confidence_lt: number;
+  cycle_budget_cap_usd: number;
+}`,
+          guardrails: [
+            "<strong>Confidence Escalation:</strong> Starts routine classification on small models and escalates to frontier only when uncertainty exceeds threshold.",
+            "<strong>Per-Cycle Token Ceiling:</strong> Hard-caps max prompt + completion tokens per cycle to eliminate runaway reasoning loops.",
+            "<strong>Provider Failover:</strong> Automatically reroutes across LLM Gateway providers on 429/5xx errors."
+          ],
+          domainDetails: {
+            generic: "Dispatches extraction and triage to small models while reserving frontier models for novel planning in propose() and edge-case synthesis.",
+            trading: "Uses small models for news/feed classification and reserves frontier models for multi-leg strategy synthesis and anomaly diagnosis.",
+            commerce: "Routes routine SKU tagging and buyer FAQs to small models; escalates complex supplier negotiations and bundling to frontier.",
+            affiliate: "Uses small models for SERP clustering and compliance checks; invokes frontier models for authoritative long-form comparison content.",
+            microapi: "Dynamically matches incoming x402 paid request complexity to the cheapest model tier that satisfies the endpoint SLA."
+          },
+          survivalImpact: {
+            GROWTH: "Balanced mix (~65% frontier on high-leverage planning, ~35% small for fast parsing).",
+            CONSERVATION: "Aggressively shifts to ~85% small models + semantic cache hits; frontier restricted strictly to high-stakes verification.",
+            HIBERNATE: "LLM routing suspended; only zero-token deterministic rules execute to prevent further inference burn."
+          }
+        },
+
+        "memory-store": {
+          tier: "TIER 2 · SHARED SSA CORE KERNEL",
+          title: "Memory & Adaptation Store",
+          flows: ["data"],
+          role: "Manages working context, semantic retrieval from pgvector, and online strategy adaptation. Turns outcomes from 6. evaluate() into reusable playbooks that improve future 2. propose() cycles.",
+          contract: `interface AdaptationRecord {
+  agent_id: string;
+  context_embedding: number[];
+  playbook_rule: string;
+  predicted_roi: number;
+  realized_roi: number;
+  confidence_weight: number;
+}`,
+          guardrails: [
+            "<strong>Bounded Context Assembly:</strong> Enforces strict token budgets when injecting retrieved memories into propose().",
+            "<strong>Decay & Pruning:</strong> Stale or low-ROI strategies decay in retrieval rank to prevent overfitting to outdated regimes.",
+            "<strong>Tenant Isolation:</strong> Never leaks episodic data across different agent_id namespaces."
+          ],
+          domainDetails: {
+            generic: "Retrieves top-k similar past cycles and distilled playbooks before propose(), then writes scored feedback after evaluate().",
+            trading: "Stores market-regime signatures, venue slippage profiles, and post-trade attribution so the agent avoids repeating losing setups.",
+            commerce: "Retains supplier reliability scores, price elasticity curves, and high-converting merchandising copy per SKU category.",
+            affiliate: "Tracks winning headline angles, audience intent clusters, and merchant offers with the highest verified approval rates.",
+            microapi: "Maintains high-hit semantic response caches and learned extraction heuristics that lower compute cost per API call."
+          },
+          survivalImpact: {
+            GROWTH: "Actively explores new playbooks and records rich episodic traces to compound domain edge.",
+            CONSERVATION: "Locks onto top-proven high-confidence playbooks and leans heavily on cached semantic recall.",
+            HIBERNATE: "Read-only archive; no new adaptation writes until active cycles resume."
+          }
+        },
+
+        "policy-engine": {
+          tier: "TIER 2 · SHARED SSA CORE KERNEL",
+          title: "Policy & Guardrails Engine",
+          flows: ["control"],
+          role: "Deterministic, non-LLM safety firewall positioned directly in front of actuation. Enforces hard spend caps, domain/tool allowlists, human approval gates, and dry_run/shadow interception.",
+          contract: `interface PolicyEvaluation {
+  approved: boolean;
+  requires_human_gate: boolean;
+  effective_spend_cap_usd: number;
+  allowed_tools: string[];
+  posture: "dry_run" | "shadow" | "live";
+  deny_reasons: string[];
+}`,
+          guardrails: [
+            "<strong>Deterministic Enforcement:</strong> Policy rules run as compiled code—never overrideable by LLM prompt injection.",
+            "<strong>Hard Spend Ceilings:</strong> Enforces per-transaction, hourly, and daily spend caps scaled by Survival Mode.",
+            "<strong>Explicit Allowlists:</strong> Any unlisted MCP tool, external domain, or wallet recipient is rejected by default."
+          ],
+          domainDetails: {
+            generic: "Evaluates every proposal during 3. verify() against spend limits, tool allowlists, and active kill-switch posture before 4. execute().",
+            trading: "Enforces max notional exposure, leverage ceilings, max daily drawdown halts, and whitelisted DEX/CEX smart contracts.",
+            commerce: "Caps single purchase order amounts, restricts spend to vetted supplier IDs, and requires human sign-off on high-value POs.",
+            affiliate: "Blocks unverified domains, enforces daily ad-spend velocity caps, and runs deterministic FTC disclosure checks before publishing.",
+            microapi: "Sanitizes untrusted caller payloads, enforces SSRF/egress allowlists, and rejects executions whose cost exceeds the x402 fee."
+          },
+          survivalImpact: {
+            GROWTH: "100% baseline spend caps active; autonomous execution permitted within allowlisted guardrails.",
+            CONSERVATION: "Automatically tightens spend caps to 35% of baseline and lowers the human approval gate threshold.",
+            HIBERNATE: "Freezes all outbound capital spend (0% outflow cap); permits only passive balance checks and receivable sweeps."
+          }
+        },
+
+        "treasury-engine": {
+          tier: "TIER 2 · SHARED SSA CORE KERNEL",
+          title: "Treasury & Survival Engine",
+          flows: ["economic", "control"],
+          role: "Financial homeostasis core of the Self-Sustaining Agent. Computes real-time runway from wallet reserves vs. burn rate, drives the GROWTH / CONSERVATION / HIBERNATE state machine, and triggers automated compute & LLM replenishment.",
+          contract: `interface TreasuryState {
+  agent_id: string;
+  liquid_reserve_usd: number;
+  daily_burn_usd: number;
+  daily_inflow_usd: number;
+  runway_days: number;
+  mode: "GROWTH" | "CONSERVATION" | "HIBERNATE";
+  auto_fund_threshold_usd: number;
+}`,
+          guardrails: [
+            "<strong>Hysteresis Buffers:</strong> Mode transitions require sustained runway bands to prevent rapid oscillation between states.",
+            "<strong>Operating Reserve Ring-Fence:</strong> Protects a dedicated compute/LLM buffer separate from domain working capital.",
+            "<strong>Auto-Fund Cap:</strong> Automated top-ups to LLM Gateway & Cloud Compute are rate-limited and cryptographically signed."
+          ],
+          domainDetails: {
+            generic: "Ingests settled revenue from 5. collect() via the per-agent wallet, recalculates runway, broadcasts Survival Mode to Kernel modules, and auto-funds Tier 4 Compute & LLM credits.",
+            trading: "Sweeps a configurable % of realized USDC trading profits into an operating reserve to continuously fund low-latency inference and RPC compute.",
+            commerce: "Separates gross checkout receipts into supplier COGS escrow and net operating profit, auto-funding storefront compute from net margin.",
+            affiliate: "Accounts for Net-30 payout receivables vs. liquid cash so the agent shifts to CONSERVATION early if cash runway dips.",
+            microapi: "Streams real-time x402 USDC micropayments directly into compute & LLM credit refills whenever gateway balance drops below threshold."
+          },
+          survivalImpact: {
+            GROWTH: "Runway > 45d: Auto-funds LLM/compute seamlessly, unlocks full Heartbeat & frontier routing, and compounds surplus reserve.",
+            CONSERVATION: "Runway 10–45d: Signals Heartbeat throttle, small-model routing, and 35% spend cap; restricts auto-funding to essential compute.",
+            HIBERNATE: "Runway < 10d: Halts outbound actuation and LLM spend; enters zero-burn standby waiting for collect() inflows or external refill."
+          }
+        },
+
+        "hook-sense": {
+          tier: "TIER 3 · DOMAINPLUGIN HOOK 01",
+          title: "1. sense()",
+          flows: ["data", "control"],
+          role: "Entry point of every agent cycle. Pulls fresh, structured state observations from sandboxed Domain Tools & MCP Servers and computes meaningful deltas.",
+          contract: `async function sense(ctx: AgentContext): Promise<ObservationDelta> {
+  // Fetch allowlisted feeds / state via Tier 4 MCP tools
+  // Return normalized delta + urgency score
+}`,
+          guardrails: [
+            "<strong>Read-Only Guarantee:</strong> sense() has zero write or payment permissions.",
+            "<strong>Schema Validation:</strong> Malformed external responses are quarantined before reaching LLM context.",
+            "<strong>Delta Deduplication:</strong> Unchanged snapshots short-circuit the cycle to save LLM tokens."
+          ],
+          domainDetails: {
+            generic: "Polls configured MCP tools and webhooks, normalizes raw payloads into typed observations, and skips downstream hooks if no actionable delta exists.",
+            trading: "Streams L2 orderbook snapshots, perpetual funding rates, inventory balances, and on-chain gas/liquidity metrics.",
+            commerce: "Checks storefront inventory levels, competitor SKU pricing, inbound buyer inquiries, and supplier lead-time updates.",
+            affiliate: "Scans search trend spikes, merchant commission rate changes, broken links, and yesterday's conversion logs.",
+            microapi: "Inspects incoming x402 paid API requests, cache freshness, upstream data-source health, and queue latency."
+          },
+          survivalImpact: {
+            GROWTH: "Full multi-source sensing on every 30s heartbeat and instant webhook trigger.",
+            CONSERVATION: "Polls only high-signal, low-cost feeds on 5m cadence; skips expensive third-party data APIs.",
+            HIBERNATE: "Checks wallet receivables and treasury balance only; external domain polling suspended."
+          }
+        },
+
+        "hook-propose": {
+          tier: "TIER 3 · DOMAINPLUGIN HOOK 02",
+          title: "2. propose()",
+          flows: ["data"],
+          role: "Synthesizes ranked candidate actions from the current observation, episodic Memory recall, and Model Router inference, attaching expected ROI and cost estimates to each proposal.",
+          contract: `async function propose(
+  obs: ObservationDelta,
+  memory: PlaybookMatch[]
+): Promise<ActionProposal[]> {
+  // Calls Model Router (small <-> frontier)
+  // Outputs structured intents + predicted_roi + est_cost_usd
+}`,
+          guardrails: [
+            "<strong>Structured Output Only:</strong> Proposals must conform to strict JSON schemas with explicit cost & risk estimates.",
+            "<strong>Prompt-Injection Quarantine:</strong> External sensed text is isolated as untrusted data, never system instructions.",
+            "<strong>ROI Floor Filter:</strong> Discards candidates whose predicted value fails to cover estimated LLM + tool execution cost."
+          ],
+          domainDetails: {
+            generic: "Combines retrieved playbooks from Memory Store with Model Router reasoning to produce 1–N structured candidate actions.",
+            trading: "Proposes specific limit orders, cross-venue arbitrage legs, or delta hedges with expected edge in bps and max slippage.",
+            commerce: "Drafts SKU price adjustments, supplier restock POs, or targeted buyer bundles with projected gross margin.",
+            affiliate: "Generates comparison article outlines, landing page variants, or campaign bid tweaks with projected EPC.",
+            microapi: "Decides between serving a semantic cache hit vs. invoking live enrichment tools, and proposes per-route price adjustments."
+          },
+          survivalImpact: {
+            GROWTH: "Uses frontier models for multi-step planning and explores novel high-upside opportunities.",
+            CONSERVATION: "Constrained to small models and high-confidence playbooks with immediate positive payback.",
+            HIBERNATE: "Paused to eliminate inference token burn while in standby."
+          }
+        },
+
+        "hook-verify": {
+          tier: "TIER 3 · DOMAINPLUGIN HOOK 03",
+          title: "3. verify()",
+          flows: ["control"],
+          role: "Mandatory pre-flight gate. Validates each candidate proposal against deterministic domain invariants AND the Tier 2 Policy & Guardrails Engine (spend caps, allowlists, human approval gate).",
+          contract: `async function verify(
+  proposals: ActionProposal[],
+  policy: PolicyEngine
+): Promise<VerifiedAction[]> {
+  // Deterministic invariant checks + Policy spend/allowlist gate
+  // Blocks, downgrades, or routes to human approval queue
+}`,
+          guardrails: [
+            "<strong>Non-Bypassable Gate:</strong> execute() only accepts cryptographically signed VerifiedAction tokens issued by verify().",
+            "<strong>Dry-Run Simulation:</strong> Supports pre-execution state simulation (e.g., tx dry-run or margin check) before committing funds.",
+            "<strong>Approval Queue Handoff:</strong> High-impact proposals pause cleanly for human approval instead of failing silently."
+          ],
+          domainDetails: {
+            generic: "Checks every proposal against hard spend ceilings, tool allowlists, rate limits, and domain-specific safety invariants.",
+            trading: "Simulates on-chain/orderbook fill impact, checks max position/drawdown limits, and verifies counterparty contract allowlists.",
+            commerce: "Confirms positive net margin after shipping/fees, checks supplier allowlist, and enforces per-PO virtual card limits.",
+            affiliate: "Validates FTC affiliate disclosure presence, checks brand-safety blocklists, and enforces daily ad-spend caps.",
+            microapi: "Verifies cryptographic x402 USDC payment header, input payload safety, and ensures expected compute cost < 50% of fee."
+          },
+          survivalImpact: {
+            GROWTH: "Enforces standard 100% policy caps and normal risk limits.",
+            CONSERVATION: "Applies tightened 35% spend caps and escalates moderate-cost proposals to the human approval gate.",
+            HIBERNATE: "Rejects all outbound capital-spending actions; permits only zero-cost maintenance or receivable collection."
+          }
+        },
+
+        "hook-execute": {
+          tier: "TIER 3 · DOMAINPLUGIN HOOK 04",
+          title: "4. execute()",
+          flows: ["control", "economic"],
+          role: "Performs verified external side effects via Tier 4 Domain Tools & MCP Servers and Per-Agent Payment Rails, strictly honoring the Fleet Control Plane's dry_run | shadow | live posture.",
+          contract: `async function execute(
+  action: VerifiedAction,
+  posture: "dry_run" | "shadow" | "live"
+): Promise<ExecutionReceipt> {
+  if (posture !== "live") return simulateReceipt(action, posture);
+  return await mcpRuntime.invoke(action);
+}`,
+          guardrails: [
+            "<strong>Idempotency Keys:</strong> Every external call carries a deterministic cycle idempotency key to prevent duplicate charges/orders.",
+            "<strong>Posture Isolation:</strong> In dry_run or shadow mode, live wallet signing and mutating MCP endpoints are disabled at the transport layer.",
+            "<strong>Timeout & Circuit Breaker:</strong> Bounded execution deadlines prevent stuck worker containers."
+          ],
+          domainDetails: {
+            generic: "Dispatches verified tool calls to sandboxed MCP servers and signs authorized payments through the agent's isolated wallet.",
+            trading: "Submits signed limit/RFQ orders to exchanges or executes atomic on-chain swaps via scoped session keys.",
+            commerce: "Places approved supplier POs via Stripe Issuing virtual cards, updates storefront listings, and triggers fulfillment APIs.",
+            affiliate: "Publishes verified content via CMS MCP, updates affiliate tracking links, and adjusts capped campaign budgets.",
+            microapi: "Runs the sandboxed enrichment/inference tool pipeline and streams the signed paid response back to the x402 caller."
+          },
+          survivalImpact: {
+            GROWTH: "Full live execution concurrency (when Fleet Dashboard posture is set to live).",
+            CONSERVATION: "Reduced concurrency; restricted to pre-approved high-margin execution paths.",
+            HIBERNATE: "Outbound actuation paused to protect remaining treasury balance."
+          }
+        },
+
+        "hook-collect": {
+          tier: "TIER 3 · DOMAINPLUGIN HOOK 05",
+          title: "5. collect()",
+          flows: ["economic"],
+          role: "Revenue capture hook that closes the agent's economic loop. Claims, reconciles, and sweeps earned value from domain rails into the Isolated Per-Agent Wallet and reports inflows to the Treasury Engine.",
+          contract: `async function collect(
+  receipts: ExecutionReceipt[]
+): Promise<RevenueSettlement> {
+  // Claim payouts / verify x402 USDC or Stripe settlement
+  // Emit verified inflow event to Treasury & Survival Engine
+}`,
+          guardrails: [
+            "<strong>Reconciled Settlement Only:</strong> Treasury only credits runway once on-chain finality or Stripe payout confirmation is verified.",
+            "<strong>Always-On Passive Collection:</strong> Even in HIBERNATE mode, collect() remains active so pending receivables can revive the agent.",
+            "<strong>Fee & Tax Tagging:</strong> Records gross inflow, rail fees, and net liquid reserve delta."
+          ],
+          domainDetails: {
+            generic: "Harvests settled income, rebates, or fees into the agent's isolated wallet, initiating the Closed Economic Loop back to Treasury.",
+            trading: "Sweeps realized USDC PnL, exchange maker rebates, and accrued funding payments into the agent's operating wallet.",
+            commerce: "Reconciles settled Stripe Connect customer payouts, supplier volume rebates, and cleared escrow balances.",
+            affiliate: "Polls affiliate network payout APIs and reconciles cleared partner commissions into the agent's Stripe account.",
+            microapi: "Aggregates instant HTTP 402 USDC micropayment receipts settled per fulfilled API call."
+          },
+          survivalImpact: {
+            GROWTH: "Continuously sweeps inflows to fund growth compute and build long-term surplus reserves.",
+            CONSERVATION: "Prioritized hook—aggregates every pending receivable immediately to restore >45d runway.",
+            HIBERNATE: "Remains passively enabled on keepalive ticks so incoming settlements can automatically wake the agent."
+          }
+        },
+
+        "hook-evaluate": {
+          tier: "TIER 3 · DOMAINPLUGIN HOOK 06",
+          title: "6. evaluate()",
+          flows: ["data"],
+          role: "Closes the learning and observability loop. Compares realized outcomes and revenue against predictions, emits attributed spans to Langfuse/LangSmith, and writes distilled lessons to Memory Store.",
+          contract: `async function evaluate(
+  proposal: ActionProposal,
+  receipt: ExecutionReceipt,
+  settlement: RevenueSettlement
+): Promise<AdaptationUpdate> {
+  // Emit trace + unit economics to Observability Ledger
+  // Update playbook confidence weights in Memory Store
+}`,
+          guardrails: [
+            "<strong>Ground-Truth Scoring:</strong> Weights adaptation updates by verified financial/SLA outcomes, not LLM self-praise.",
+            "<strong>Drift Detection:</strong> Flags model degradation if realized ROI diverges persistently from predicted ROI.",
+            "<strong>Asynchronous Telemetry:</strong> Non-blocking trace flush ensures observability hiccups never stall revenue collection."
+          ],
+          domainDetails: {
+            generic: "Logs full cycle telemetry to Observability & Cost Ledger and feeds validated learnings back into Memory & Adaptation Store.",
+            trading: "Scores realized edge net of slippage, gas, and token fees; demotes signals that underperform in current volatility regimes.",
+            commerce: "Evaluates net order contribution margin after fulfillment & returns; updates vendor and SKU playbooks.",
+            affiliate: "Measures realized EPC and ROAS per content cluster; prunes underperforming campaigns and amplifies winners.",
+            microapi: "Tracks unit margin and latency per route; promotes frequent high-margin queries into semantic cache."
+          },
+          survivalImpact: {
+            GROWTH: "Full attribution scoring and continuous playbook refinement after every cycle.",
+            CONSERVATION: "Focuses evaluation on cost-per-dollar-earned efficiency to trim wasteful prompts/tools.",
+            HIBERNATE: "Emits lightweight standby heartbeat metrics only."
+          }
+        },
+
+        "domain-tools": {
+          tier: "TIER 4 · ISOLATED DOMAIN WORKER & EXTERNAL RAILS",
+          title: "Domain Tools & MCP Servers",
+          flows: ["control", "data"],
+          role: "Sandboxed execution containers hosting domain-specific Model Context Protocol (MCP) servers and allowlisted external API connectors, isolated per agent_id with least-privilege credentials.",
+          contract: `interface McpWorkerSandbox {
+  agent_id: string;
+  container_profile: "gvisor" | "firecracker";
+  egress_allowlist: string[];
+  mcp_servers: string[];
+  credential_scope: "read_only" | "scoped_actuation";
+}`,
+          guardrails: [
+            "<strong>Container & Network Isolation:</strong> Each worker runs in an ephemeral sandbox with strict egress allowlists.",
+            "<strong>Scoped Short-Lived Secrets:</strong> API keys are injected via proxy and never exposed inside LLM prompt state.",
+            "<strong>Rate-Limit Enforcement:</strong> Tool proxies enforce upstream quotas to avoid third-party bans."
+          ],
+          domainDetails: {
+            generic: "Provides standardized MCP tool interfaces for sense() reads and execute() writes without coupling the Core Kernel to domain APIs.",
+            trading: "Hosts exchange order-routing MCPs, DEX aggregator routers, market-data WebSockets, and transaction simulators.",
+            commerce: "Runs storefront/Shopify MCP, ERP inventory connectors, shipping label APIs, and vetted supplier ordering portals.",
+            affiliate: "Exposes CMS publishing MCP, SERP/keyword analytics connectors, link shorteners, and ad-network management APIs.",
+            microapi: "Runs sandboxed web parsers, structured data enrichers, verification utilities, and schema validators behind the x402 API."
+          },
+          survivalImpact: {
+            GROWTH: "Full container concurrency and all domain MCP connectors active.",
+            CONSERVATION: "Scales down worker replicas and disables paid third-party data tools with low marginal ROI.",
+            HIBERNATE: "Spins worker containers down to zero (scale-to-zero) to stop compute burn."
+          }
+        },
+
+        "agent-wallet": {
+          tier: "TIER 4 · ISOLATED DOMAIN WORKER & EXTERNAL RAILS",
+          title: "Isolated Per-Agent Wallet / Payment Rail",
+          flows: ["economic"],
+          role: "Dedicated financial boundary per agent_id combining programmatic crypto rails (x402 USDC micropayments) and fiat rails (Stripe Connect payouts & Stripe Issuing cards) with on-rail velocity limits.",
+          contract: `interface AgentPaymentRail {
+  agent_id: string;
+  crypto_rail: { protocol: "x402"; asset: "USDC"; smart_wallet: string };
+  fiat_rail: { provider: "Stripe"; connect_acct: string; issuing_card_id: string };
+  hard_daily_limit_usd: number;
+}`,
+          guardrails: [
+            "<strong>Blast-Radius Isolation:</strong> Each agent controls only its own sub-wallet/card; compromise of one agent cannot drain fleet funds.",
+            "<strong>Rail-Level Velocity Caps:</strong> Smart-contract session keys and Stripe Issuing spending controls mirror Tier 2 Policy limits.",
+            "<strong>No Raw Private Keys in Prompts:</strong> Signing occurs inside a segregated KMS/enclave service."
+          ],
+          domainDetails: {
+            generic: "Receives domain revenue during 5. collect(), enforces isolated outflow limits, and transfers operating funds to replenish compute & LLM credits.",
+            trading: "Uses an EIP-4337 smart wallet holding USDC with contract-enforced counterparty allowlists and automated profit sweeps.",
+            commerce: "Collects buyer payments via Stripe Connect and pays vetted suppliers via single-merchant Stripe Issuing virtual cards.",
+            affiliate: "Receives partner network payouts into an isolated Stripe Connect account and funds capped ad budgets via Issuing cards.",
+            microapi: "Settles HTTP 402 USDC micropayments per API request and automatically sweeps operating share to fund inference credits."
+          },
+          survivalImpact: {
+            GROWTH: "Normal operating velocity caps; surplus profits compound or sweep to fleet reserve.",
+            CONSERVATION: "On-rail spending limits tightened to match 35% Policy cap; outflow signing requires elevated approval.",
+            HIBERNATE: "Outbound transfers locked; inbound settlement addresses remain open to receive reviving funds."
+          }
+        },
+
+        "llm-compute": {
+          tier: "TIER 4 · ISOLATED DOMAIN WORKER & EXTERNAL RAILS",
+          title: "LLM Gateway & Cloud Compute",
+          flows: ["economic", "data"],
+          role: "Metered inference proxy (routing small & frontier models) and elastic cloud compute pool. Directly replenished by the Treasury & Survival Engine to close the agent's self-sustaining economic loop.",
+          contract: `interface ComputeCreditAccount {
+  agent_id: string;
+  llm_credit_balance_usd: number;
+  compute_credit_balance_usd: number;
+  auto_topup_enabled: boolean;
+  providers: ("small_fast" | "frontier_reasoner")[];
+}`,
+          guardrails: [
+            "<strong>Hard Credit Cutoff:</strong> Gateway halts inference if an agent's prepaid credit bucket hits $0, preventing unbacked cloud debt.",
+            "<strong>Per-Agent Cost Metering:</strong> Emits real-time token & vCPU-second usage directly to the Tier 1 Cost Ledger.",
+            "<strong>Multi-Provider Redundancy:</strong> Transparently fails over across inference providers to preserve SLA."
+          ],
+          domainDetails: {
+            generic: "Provides metered LLM inference and container runtime billed per agent_id and automatically topped up from agent revenue via Treasury.",
+            trading: "Supplies low-latency inference endpoints and colocated worker compute automatically financed by swept trading profits.",
+            commerce: "Powers catalog/negotiation inference and webhook workers funded directly out of net order gross margin.",
+            affiliate: "Runs batch content-generation models and edge static publishing compute funded by reconciled affiliate commissions.",
+            microapi: "Hosts autoscaling serverless API workers and tiered inference models continuously financed by live x402 USDC streams."
+          },
+          survivalImpact: {
+            GROWTH: "Auto-funded proactively before credit balance dips; full frontier model quota and warm worker pools.",
+            CONSERVATION: "Top-ups capped to essential small-model credits and minimum container footprint.",
+            HIBERNATE: "Inference quota paused and compute scaled to zero until Treasury exits HIBERNATE."
+          }
+        },
+
+        "economic-loop": {
+          tier: "CLOSED ECONOMIC LOOP · SELF-SUSTAINING CIRCUIT",
+          title: "Closed Economic Loop (collect() → Treasury → Auto-Fund)",
+          flows: ["economic"],
+          role: "The defining feedback circuit of a Self-Sustaining Agent: domain revenue captured in 5. collect() settles into the Isolated Per-Agent Wallet, feeds the Treasury & Survival Engine, and automatically replenishes Tier 4 LLM Gateway & Cloud Compute credits.",
+          contract: `// Closed Economic Loop Invariant
+net_cashflow_usd = collect_revenue_usd - (llm_cost_usd + compute_cost_usd + rail_fees_usd);
+
+if (compute_credits < auto_fund_threshold && treasury.mode !== "HIBERNATE") {
+  wallet.transfer(llm_compute_billing_rail, topup_amount_usd);
+}
+treasury.recomputeRunwayAndTransitionMode();`,
+          guardrails: [
+            "<strong>Self-Funding Discipline:</strong> Agents that remain net-negative automatically step down GROWTH → CONSERVATION → HIBERNATE instead of draining operator budgets.",
+            "<strong>Verified Settlement Gate:</strong> Auto-funding draws strictly from cleared wallet balances, never unconfirmed estimates.",
+            "<strong>Cost-Ledger Reconciliation:</strong> Every dollar topped up into LLM & Compute is reconciled against Langfuse/LangSmith metered consumption."
+          ],
+          domainDetails: {
+            generic: "5. collect() captures earned value → settles in Isolated Wallet (x402 USDC / Stripe) → Treasury updates runway & survival state → Auto-Fund tops up LLM Gateway & Cloud Compute → fuels next Heartbeat & Model Router cycle.",
+            trading: "Realized USDC trading profits & maker rebates → EIP-4337 Agent Wallet → Treasury ring-fences operating reserve → Auto-funds low-latency LLM & colocated worker compute.",
+            commerce: "Customer Stripe Connect checkout payouts → Net margin after COGS escrow → Treasury tracks working capital & runway → Auto-funds merchandising LLM & storefront workers.",
+            affiliate: "Cleared affiliate network commissions → Stripe Connect wallet → Treasury smooths Net-30 cashflow → Auto-funds content LLM gateway & static build compute.",
+            microapi: "Per-call HTTP 402 USDC micropayments → Instant x402 smart wallet settlement → Treasury monitors real-time unit margin → Auto-funds serverless API compute & model router credits."
+          },
+          survivalImpact: {
+            GROWTH: "Net-positive flywheel active: inflows outpace burn, keeping LLM & Compute credits topped up automatically.",
+            CONSERVATION: "Burn-compression active: loop trims inference & compute spend aggressively so modest inflows stabilize runway.",
+            HIBERNATE: "Outbound auto-funding paused to prevent depletion; passive collect() rail remains open to accumulate reviving inflows."
+          }
+        }
+      };
+
+      /* =====================================================================
+         4. FLOW TOPOLOGY (CONNECTIONS FOR SVG ROUTING + INSPECTOR NAV)
+         ===================================================================== */
+      const CONNECTIONS = [
+        // CONTROL FLOWS
+        { id: "c-kill-policy", from: "fleet-dashboard", to: "policy-engine", type: "control", label: "Kill Switch & Posture", route: "direct", primary: true },
+        { id: "c-kill-heart", from: "fleet-dashboard", to: "heartbeat", type: "control", label: "Throttle / Halt", route: "direct", primary: false },
+        { id: "c-treas-heart", from: "treasury-engine", to: "heartbeat", type: "control", label: "Cadence Mode", route: "intra-top", primary: false },
+        { id: "c-treas-router", from: "treasury-engine", to: "model-router", type: "control", label: "Model Budget", route: "intra-top", primary: false },
+        { id: "c-treas-policy", from: "treasury-engine", to: "policy-engine", type: "control", label: "Spend Cap Scale", route: "intra-top", primary: true },
+        { id: "c-heart-sense", from: "heartbeat", to: "hook-sense", type: "control", label: "Wake Cycle", route: "direct", primary: true },
+        { id: "c-policy-verify", from: "policy-engine", to: "hook-verify", type: "control", label: "Caps · Allowlists", route: "direct", primary: true },
+        { id: "c-exec-tools", from: "hook-execute", to: "domain-tools", type: "control", label: "Scoped MCP Call", route: "direct", primary: true },
+
+        // DATA / MEMORY FLOWS
+        { id: "d-db-mem", from: "shared-db", to: "memory-store", type: "data", label: "pgvector Recall/Write", route: "direct", primary: true },
+        { id: "d-obs-db", from: "observability-ledger", to: "shared-db", type: "data", label: "Audit & Cost Snapshots", route: "intra-right", primary: false },
+        { id: "d-router-prop", from: "model-router", to: "hook-propose", type: "data", label: "small ↔ frontier", route: "direct", primary: true },
+        { id: "d-mem-prop", from: "memory-store", to: "hook-propose", type: "data", label: "Playbooks", route: "direct", primary: true },
+        { id: "d-tools-sense", from: "domain-tools", to: "hook-sense", type: "data", label: "Domain Signals", route: "left-bus", primary: true },
+        { id: "d-eval-mem", from: "hook-evaluate", to: "memory-store", type: "data", label: "Adaptation", route: "direct-up", primary: true },
+        { id: "d-eval-obs", from: "hook-evaluate", to: "observability-ledger", type: "data", label: "Traces & Eval", route: "left-bus-outer", primary: false },
+        { id: "d-router-llm", from: "model-router", to: "llm-compute", type: "data", label: "LLM Inference", route: "cross-subtle", primary: false },
+
+        // SEQUENTIAL TIER 3 PIPELINE (6 Pluggable Hooks)
+        { id: "p-1-2", from: "hook-sense", to: "hook-propose", type: "data", label: "", route: "hook-next", primary: true },
+        { id: "p-2-3", from: "hook-propose", to: "hook-verify", type: "control", label: "", route: "hook-next", primary: true },
+        { id: "p-3-4", from: "hook-verify", to: "hook-execute", type: "control", label: "", route: "hook-next", primary: true },
+        { id: "p-4-5", from: "hook-execute", to: "hook-collect", type: "economic", label: "", route: "hook-next", primary: true },
+        { id: "p-5-6", from: "hook-collect", to: "hook-evaluate", type: "data", label: "", route: "hook-next", primary: true },
+
+        // CLOSED ECONOMIC LOOP
+        { id: "e-collect-wallet", from: "hook-collect", to: "agent-wallet", type: "economic", label: "1. collect() Settlement", route: "direct", primary: true },
+        { id: "e-wallet-treas", from: "agent-wallet", to: "treasury-engine", type: "economic", label: "2. Treasury Inflow", route: "econ-up", primary: true },
+        { id: "e-treas-compute", from: "treasury-engine", to: "llm-compute", type: "economic", label: "3. Auto-Fund Compute & LLM", route: "econ-down", primary: true },
+        { id: "e-compute-obs", from: "llm-compute", to: "observability-ledger", type: "economic", label: "4. Metered Burn", route: "econ-ledger", primary: false }
+      ];
+
+      /* =====================================================================
+         5. APPLICATION STATE
+         ===================================================================== */
+      const state = {
+        theme: "light",
+        domain: "generic",
+        flow: "all",
+        survival: "GROWTH",
+        runwayDays: 84,
+        posture: "live",
+        selectedNode: "treasury-engine",
+        hoveredNode: null
+      };
+
+      /* =====================================================================
+         6. DOM REFERENCES
+         ===================================================================== */
+      const htmlEl = document.documentElement;
+      const diagramShell = document.getElementById("diagram-shell");
+      const diagramSvg = document.getElementById("diagram-svg");
+      const runwaySlider = document.getElementById("runway-slider");
+      const runwayReadout = document.getElementById("runway-readout");
+      const themeToggleBtn = document.getElementById("theme-toggle");
+      const themeLabel = document.getElementById("theme-label");
+      const sunIcon = document.getElementById("theme-icon-sun");
+      const moonIcon = document.getElementById("theme-icon-moon");
+
+      /* =====================================================================
+         7. THEME INITIALIZATION & TOGGLE
+         ===================================================================== */
+      function applyTheme(theme) {
+        state.theme = theme;
+        htmlEl.setAttribute("data-theme", theme);
+        const isDark = theme === "dark";
+        themeLabel.textContent = isDark ? "Light" : "Dark";
+        sunIcon.style.display = isDark ? "block" : "none";
+        moonIcon.style.display = isDark ? "none" : "block";
+        try { localStorage.setItem("ssa-arch-theme", theme); } catch (_) {}
+        requestAnimationFrame(drawWires);
+      }
+
+      (function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem("ssa-arch-theme"); } catch (_) {}
+        if (saved === "light" || saved === "dark") {
+          applyTheme(saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          applyTheme("dark");
+        } else {
+          applyTheme("light");
+        }
+      })();
+
+      themeToggleBtn.addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      /* =====================================================================
+         8. UI STATE SYNCHRONIZATION
+         ===================================================================== */
+      function runwayToMode(days) {
+        if (days > 45) return "GROWTH";
+        if (days >= 10) return "CONSERVATION";
+        return "HIBERNATE";
+      }
+
+      function setDomain(domainKey) {
+        if (!DOMAINS[domainKey]) return;
+        state.domain = domainKey;
+        document.querySelectorAll("#domain-switcher .seg-btn").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.domain === domainKey));
+        });
+        renderAll();
+      }
+
+      function setFlow(flowKey) {
+        state.flow = flowKey;
+        document.querySelectorAll("#flow-switcher .seg-btn").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.flow === flowKey));
+        });
+        renderAll();
+      }
+
+      function setSurvival(modeKey, syncSlider = true) {
+        if (!SURVIVAL_MODES[modeKey]) return;
+        state.survival = modeKey;
+        if (syncSlider) {
+          state.runwayDays = SURVIVAL_MODES[modeKey].defaultRunway;
+          runwaySlider.value = String(state.runwayDays);
+        }
+        document.querySelectorAll("#survival-switcher .seg-btn").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.survival === modeKey));
+        });
+        renderAll();
+      }
+
+      function setPosture(postureKey) {
+        state.posture = postureKey;
+        document.querySelectorAll("#posture-switch .posture-pill").forEach((pill) => {
+          const isActive = pill.dataset.posture === postureKey;
+          pill.classList.toggle("active", isActive);
+          pill.setAttribute("aria-pressed", String(isActive));
+        });
+        renderAll();
+      }
+
+      function selectNode(nodeId) {
+        if (!NODES[nodeId]) return;
+        state.selectedNode = nodeId;
+        renderSelection();
+        renderInspector();
+        drawWires();
+      }
+
+      /* =====================================================================
+         9. RENDERING: DIAGRAM CONTENT, TELEMETRY & INSPECTOR
+         ===================================================================== */
+      function renderAll() {
+        const domain = DOMAINS[state.domain];
+        const surv = SURVIVAL_MODES[state.survival];
+
+        // Update subtitles across all 17 nodes
+        Object.entries(domain.subtitles).forEach(([nodeId, text]) => {
+          const el = document.querySelector(`[data-sub="${nodeId}"]`);
+          if (el) el.textContent = text;
+        });
+
+        // Tier 3 contract meta
+        document.getElementById("tier3-meta").textContent =
+          `${domain.contractName} · Sequential Lifecycle`;
+
+        // Runway readout
+        runwayReadout.textContent = `${state.runwayDays} days`;
+
+        // Telemetry Strip
+        document.getElementById("stat-domain").textContent = domain.label;
+
+        const statSurv = document.getElementById("stat-survival");
+        statSurv.textContent = `${surv.id} · ${state.runwayDays}d Runway`;
+        statSurv.className = `telemetry-val ${surv.css}`;
+
+        document.getElementById("stat-cadence").textContent = surv.cadenceSummary;
+
+        const postureLabel = state.posture === "live"
+          ? (state.survival === "HIBERNATE" ? "PAUSED (Hibernate)" : "LIVE Actuation")
+          : state.posture === "shadow" ? "SHADOW Simulation" : "DRY_RUN Plan Only";
+        document.getElementById("stat-policy").textContent = `${surv.capPct} · ${postureLabel}`;
+
+        const econText = state.survival === "GROWTH"
+          ? domain.econSummary
+          : state.survival === "CONSERVATION" ? domain.econConservation : domain.econHibernate;
+        document.getElementById("stat-econ").textContent = econText;
+
+        // Dynamic Node Chips
+        const chipHeart = document.getElementById("chip-heartbeat");
+        chipHeart.textContent = surv.cadenceChip;
+        chipHeart.className = `chip ${surv.css}`;
+
+        const chipRouter = document.getElementById("chip-router");
+        chipRouter.textContent = surv.routerChip;
+        chipRouter.className = `chip ${state.survival === "HIBERNATE" ? "mode-hibernate" : "flow-data"}`;
+
+        const chipPolicy = document.getElementById("chip-policy");
+        chipPolicy.textContent = surv.policyChip;
+        chipPolicy.className = `chip ${state.survival === "GROWTH" ? "flow-control" : surv.css}`;
+
+        const chipTreas = document.getElementById("chip-treasury");
+        chipTreas.textContent = `${surv.id} · ${state.runwayDays}d`;
+        chipTreas.className = `chip ${surv.css}`;
+
+        const chipPropose = document.getElementById("chip-propose");
+        chipPropose.textContent = surv.proposeChip;
+        chipPropose.className = `chip ${surv.css}`;
+
+        const chipExec = document.getElementById("chip-execute");
+        if (state.survival === "HIBERNATE") {
+          chipExec.textContent = "PAUSED";
+          chipExec.className = "chip mode-hibernate";
+        } else if (state.posture === "live") {
+          chipExec.textContent = "LIVE";
+          chipExec.className = "chip mode-growth";
+        } else if (state.posture === "shadow") {
+          chipExec.textContent = "SHADOW";
+          chipExec.className = "chip mode-conservation";
+        } else {
+          chipExec.textContent = "DRY_RUN";
+          chipExec.className = "chip";
+        }
+
+        const chipCompute = document.getElementById("chip-compute");
+        chipCompute.textContent = surv.computeChip;
+        chipCompute.className = `chip ${state.survival === "HIBERNATE" ? "mode-hibernate" : "flow-economic"}`;
+
+        // Paused visual cue in HIBERNATE
+        document.getElementById("node-hook-propose").classList.toggle("is-paused", surv.proposePaused);
+        document.getElementById("node-hook-execute").classList.toggle("is-paused", surv.executePaused || state.posture === "dry_run");
+
+        renderSelection();
+        renderInspector();
+        requestAnimationFrame(drawWires);
+      }
+
+      function renderSelection() {
+        const activeFlow = state.flow;
+        document.querySelectorAll("[data-node]").forEach((el) => {
+          const id = el.dataset.node;
+          const node = NODES[id];
+          el.classList.toggle("is-selected", id === state.selectedNode);
+          el.setAttribute("aria-pressed", String(id === state.selectedNode));
+
+          if (activeFlow === "all") {
+            el.classList.remove("is-dimmed");
+          } else {
+            const participates = node && node.flows.includes(activeFlow);
+            el.classList.toggle("is-dimmed", !participates && id !== state.selectedNode);
+          }
+        });
+      }
+
+      function renderInspector() {
+        const id = state.selectedNode;
+        const node = NODES[id];
+        if (!node) return;
+        const surv = SURVIVAL_MODES[state.survival];
+        const domain = DOMAINS[state.domain];
+
+        document.getElementById("insp-tier").textContent = node.tier;
+        document.getElementById("insp-title").textContent = node.title;
+        document.getElementById("insp-role").textContent = node.role;
+        document.getElementById("insp-node-id").textContent = id;
+
+        const statusChip = document.getElementById("insp-status");
+        statusChip.textContent = `${surv.id} · ${state.posture.toUpperCase()}`;
+        statusChip.className = `chip ${surv.css}`;
+
+        document.getElementById("insp-domain-badge").textContent = domain.name;
+        document.getElementById("insp-domain-detail").textContent =
+          node.domainDetails[state.domain] || node.domainDetails.generic;
+
+        const postureNote = id === "hook-execute" || id === "fleet-dashboard" || id === "policy-engine"
+          ? ` [Posture: ${state.posture}]`
+          : "";
+        document.getElementById("insp-survival-detail").textContent =
+          node.survivalImpact[state.survival] + postureNote;
+
+        document.getElementById("insp-contract").textContent = node.contract;
+
+        // Connected flows list
+        const flowsEl = document.getElementById("insp-flows");
+        flowsEl.innerHTML = "";
+
+        const related = id === "economic-loop"
+          ? CONNECTIONS.filter((c) => c.type === "economic")
+          : CONNECTIONS.filter((c) => c.from === id || c.to === id);
+
+        if (related.length === 0) {
+          flowsEl.innerHTML = `<div class="insp-box">No direct connections.</div>`;
+        } else {
+          related.forEach((conn) => {
+            const isOut = conn.from === id;
+            const targetId = id === "economic-loop"
+              ? conn.to
+              : (isOut ? conn.to : conn.from);
+            const targetNode = NODES[targetId];
+            if (!targetNode) return;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "flow-link-btn";
+            const dirSymbol = id === "economic-loop"
+              ? `${NODES[conn.from].title} → ${targetNode.title}`
+              : (isOut ? `→ ${targetNode.title}` : `← ${targetNode.title}`);
+            const flowTagClass = conn.type === "control" ? "flow-control"
+              : conn.type === "data" ? "flow-data" : "flow-economic";
+            const flowTagName = conn.type === "control" ? "Control"
+              : conn.type === "data" ? "Data" : "Economic";
+
+            btn.innerHTML = `
+              <span class="flow-link-main">
+                <span class="flow-link-target">${dirSymbol}</span>
+                <span class="flow-link-desc">${conn.label || "Sequential DomainPlugin pipeline"}</span>
+              </span>
+              <span class="chip ${flowTagClass}">${flowTagName}</span>
+            `;
+            btn.addEventListener("click", () => selectNode(targetId));
+            flowsEl.appendChild(btn);
+          });
+        }
+
+        // Guardrails
+        const guardrailsEl = document.getElementById("insp-guardrails");
+        guardrailsEl.innerHTML = node.guardrails.map((item) => `<li>${item}</li>`).join("");
+      }
+
+      /* =====================================================================
+         10. PRECISION SVG WIRE ROUTING ENGINE
+         ===================================================================== */
+      function getCssVar(name) {
+        return getComputedStyle(htmlEl).getPropertyValue(name).trim();
+      }
+
+      function rectRel(el, baseRect) {
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left - baseRect.left,
+          right: r.right - baseRect.left,
+          top: r.top - baseRect.top,
+          bottom: r.bottom - baseRect.top,
+          cx: r.left - baseRect.left + r.width / 2,
+          cy: r.top - baseRect.top + r.height / 2,
+          w: r.width,
+          h: r.height
+        };
+      }
+
+      function roundedOrthogonalPath(pts, radius = 8) {
+        if (pts.length < 2) return "";
+        let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const prev = pts[i - 1];
+          const curr = pts[i];
+          const next = pts[i + 1];
+          const v1x = curr.x - prev.x;
+          const v1y = curr.y - prev.y;
+          const v2x = next.x - curr.x;
+          const v2y = next.y - curr.y;
+          const len1 = Math.hypot(v1x, v1y);
+          const len2 = Math.hypot(v2x, v2y);
+          if (len1 < 0.5 || len2 < 0.5) continue;
+          const r = Math.min(radius, len1 / 2, len2 / 2);
+          const p1x = curr.x - (v1x / len1) * r;
+          const p1y = curr.y - (v1y / len1) * r;
+          const p2x = curr.x + (v2x / len2) * r;
+          const p2y = curr.y + (v2y / len2) * r;
+          d += ` L ${p1x.toFixed(1)} ${p1y.toFixed(1)} Q ${curr.x.toFixed(1)} ${curr.y.toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)}`;
+        }
+        const last = pts[pts.length - 1];
+        d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+        return d;
+      }
+
+      function drawWires() {
+        const style = getComputedStyle(diagramSvg);
+        if (style.display === "none") return;
+
+        const shellRect = diagramShell.getBoundingClientRect();
+        const W = shellRect.width;
+        const H = shellRect.height;
+        diagramSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+        const colors = {
+          control: getCssVar("--accent-control"),
+          data: getCssVar("--accent-data"),
+          economic: getCssVar("--accent-economic")
+        };
+
+        const rects = {};
+        document.querySelectorAll("[data-node]").forEach((el) => {
+          rects[el.dataset.node] = rectRel(el, shellRect);
+        });
+
+        const focusNode = state.hoveredNode || state.selectedNode;
+        const activeFlow = state.flow;
+        const surv = SURVIVAL_MODES[state.survival];
+
+        // Build SVG definitions (crisp arrowheads per flow color)
+        const defsPart = `
+          <defs>
+            ${Object.entries(colors).map(([key, col]) => `
+              <marker id="arrow-${key}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="${col}" />
+              </marker>
+            `).join("")}
+          </defs>
+        `;
+        const wireParts = [];
+        const labelParts = [];
+
+        const tierRects = {};
+        document.querySelectorAll("[data-tier]").forEach((el) => {
+          tierRects[el.dataset.tier] = rectRel(el, shellRect);
+        });
+
+        const gap12 = (tierRects[1].bottom + tierRects[2].top) / 2;
+        const gap23 = (tierRects[2].bottom + tierRects[3].top) / 2;
+        const gap34 = (tierRects[3].bottom + tierRects[4].top) / 2;
+
+        const econRightInner = W - 142;
+        const econRightOuter = W - 129;
+        const econLedgerX = W - 117;
+        const leftBusInner = 29;
+        const leftBusOuter = 14;
+
+        CONNECTIONS.forEach((conn) => {
+          const a = rects[conn.from];
+          const b = rects[conn.to];
+          if (!a || !b) return;
+
+          const isMatchFlow = activeFlow === "all" || activeFlow === conn.type;
+          const isTouchedByFocus =
+            focusNode === conn.from ||
+            focusNode === conn.to ||
+            (focusNode === "economic-loop" && conn.type === "economic");
+
+          let opacity = 0.82;
+          let strokeWidth = 1.75;
+          let showLabel = false;
+          let animate = false;
+
+          if (activeFlow !== "all") {
+            if (isMatchFlow) {
+              opacity = isTouchedByFocus ? 0.98 : 0.86;
+              strokeWidth = isTouchedByFocus ? 2.4 : 2.0;
+              showLabel = Boolean(conn.label);
+              animate = true;
+            } else {
+              opacity = 0.08;
+              strokeWidth = 1.1;
+            }
+          } else {
+            if (isTouchedByFocus) {
+              opacity = 0.96;
+              strokeWidth = 2.25;
+              showLabel = Boolean(conn.label);
+              animate = true;
+            } else if (conn.primary) {
+              opacity = conn.type === "economic" ? 0.82 : 0.44;
+              strokeWidth = conn.type === "economic" ? 1.95 : 1.5;
+              showLabel = conn.type === "economic" && Boolean(conn.label) && conn.route !== "hook-next";
+              animate = conn.type === "economic";
+            } else {
+              opacity = 0.14;
+              strokeWidth = 1.2;
+            }
+          }
+
+          let pts = [];
+          let labelPt = null;
+
+          if (conn.route === "hook-next") {
+            pts = [
+              { x: a.right + 1, y: a.cy },
+              { x: b.left - 3, y: b.cy }
+            ];
+          } else if (conn.route === "direct") {
+            const startX = a.cx + (conn.id === "c-kill-heart" ? -28 : conn.id === "c-kill-policy" ? 28 : 0);
+            const endX = b.cx + (conn.id === "d-mem-prop" ? 16 : conn.id === "d-router-prop" ? -16 : 0);
+            let midY = a.bottom + (b.top - a.bottom) * 0.5;
+            if (a.bottom < tierRects[2].top && b.top > tierRects[1].bottom) {
+              midY = gap12 + (conn.id === "c-kill-heart" ? -8 : conn.id === "c-kill-policy" ? 2 : 0);
+            } else if (a.bottom < tierRects[3].top && b.top > tierRects[2].bottom) {
+              midY = gap23 + (conn.id === "d-router-prop" ? -7 : conn.id === "d-mem-prop" ? 6 : 0);
+            } else if (a.bottom < tierRects[4].top && b.top > tierRects[3].bottom) {
+              midY = gap34 + (conn.id === "e-collect-wallet" ? 6 : -5);
+            }
+            pts = [
+              { x: startX, y: a.bottom + 1 },
+              { x: startX, y: midY },
+              { x: endX, y: midY },
+              { x: endX, y: b.top - 3 }
+            ];
+            if (conn.id === "e-collect-wallet") {
+              labelPt = { x: b.cx + 18, y: midY };
+            } else {
+              labelPt = { x: (startX + endX) / 2, y: midY };
+            }
+          } else if (conn.route === "direct-up") {
+            const startX = a.cx - 8;
+            const endX = b.cx + 22;
+            const midY = gap23 + 9;
+            pts = [
+              { x: startX, y: a.top - 1 },
+              { x: startX, y: midY },
+              { x: endX, y: midY },
+              { x: endX, y: b.bottom + 3 }
+            ];
+            labelPt = { x: (startX + endX) / 2, y: midY };
+          } else if (conn.route === "intra-top") {
+            const drop = conn.id === "c-treas-policy" ? 9 : conn.id === "c-treas-router" ? 19 : 29;
+            const yBus = tierRects[2].bottom + drop - 2;
+            const xOff = conn.id === "c-treas-policy" ? -18 : conn.id === "c-treas-router" ? -6 : 8;
+            pts = [
+              { x: a.cx + xOff, y: a.bottom + 1 },
+              { x: a.cx + xOff, y: yBus },
+              { x: b.cx + 10, y: yBus },
+              { x: b.cx + 10, y: b.bottom + 3 }
+            ];
+            const labelX = conn.id === "c-treas-policy"
+              ? (a.cx + b.cx) / 2
+              : conn.id === "c-treas-router"
+                ? b.cx + (a.cx - b.cx) * 0.42
+                : b.cx + (a.cx - b.cx) * 0.24;
+            labelPt = { x: labelX, y: yBus };
+          } else if (conn.route === "intra-right") {
+            pts = [
+              { x: a.right + 1, y: a.cy },
+              { x: b.left - 3, y: b.cy }
+            ];
+            labelPt = { x: (a.right + b.left) / 2, y: a.cy - 12 };
+          } else if (conn.route === "left-bus") {
+            pts = [
+              { x: a.left - 1, y: a.cy },
+              { x: leftBusInner, y: a.cy },
+              { x: leftBusInner, y: b.cy },
+              { x: b.left - 3, y: b.cy }
+            ];
+            labelPt = { x: leftBusInner + 54, y: gap34 };
+          } else if (conn.route === "left-bus-outer") {
+            pts = [
+              { x: a.cx + 12, y: a.top - 1 },
+              { x: a.cx + 12, y: gap23 + 12 },
+              { x: leftBusOuter, y: gap23 + 12 },
+              { x: leftBusOuter, y: gap12 - 9 },
+              { x: b.cx - 16, y: gap12 - 9 },
+              { x: b.cx - 16, y: b.bottom + 3 }
+            ];
+            labelPt = { x: leftBusOuter + 74, y: gap12 - 9 };
+          } else if (conn.route === "cross-subtle") {
+            const rightLane = W - 148;
+            pts = [
+              { x: a.cx - 20, y: a.bottom + 1 },
+              { x: a.cx - 20, y: gap23 + 11 },
+              { x: rightLane, y: gap23 + 11 },
+              { x: rightLane, y: gap34 + 9 },
+              { x: b.cx - 24, y: gap34 + 9 },
+              { x: b.cx - 24, y: b.top - 3 }
+            ];
+            labelPt = { x: (a.cx + rightLane) / 2, y: gap23 + 11 };
+          } else if (conn.route === "econ-up") {
+            // Isolated Wallet -> up right inner bus -> Treasury
+            const midY = gap34 - 11;
+            pts = [
+              { x: a.cx + 42, y: a.top - 1 },
+              { x: a.cx + 42, y: midY },
+              { x: econRightInner, y: midY },
+              { x: econRightInner, y: b.cy - 8 },
+              { x: b.right + 3, y: b.cy - 8 }
+            ];
+            labelPt = { x: rects["llm-compute"].cx - 22, y: midY };
+          } else if (conn.route === "econ-down") {
+            // Treasury -> down right outer bus -> LLM Gateway & Cloud Compute
+            pts = [
+              { x: a.right + 1, y: a.cy + 10 },
+              { x: econRightOuter, y: a.cy + 10 },
+              { x: econRightOuter, y: b.cy + 6 },
+              { x: b.right + 3, y: b.cy + 6 }
+            ];
+            labelPt = { x: b.cx + 24, y: gap34 + 9 };
+          } else if (conn.route === "econ-ledger") {
+            // LLM Compute -> Observability Cost Ledger via right ledger bus + gap12
+            pts = [
+              { x: a.right + 1, y: a.cy - 12 },
+              { x: econLedgerX, y: a.cy - 12 },
+              { x: econLedgerX, y: gap12 + 8 },
+              { x: b.cx + 18, y: gap12 + 8 },
+              { x: b.cx + 18, y: b.bottom + 3 }
+            ];
+            labelPt = { x: (b.cx + 18 + econLedgerX) / 2, y: gap12 + 8 };
+          }
+
+          const d = roundedOrthogonalPath(pts, conn.route === "hook-next" ? 2 : 9);
+          const col = colors[conn.type];
+          const pulseClass = surv.pulseSpeed === "paused" && conn.type === "economic"
+            ? "paused"
+            : surv.pulseSpeed === "slow" ? "slow" : "";
+
+          wireParts.push(`
+            <path class="wire-path" d="${d}" stroke="${col}" stroke-width="${strokeWidth}" opacity="${opacity}" marker-end="url(#arrow-${conn.type})" />
+          `);
+
+          if (animate && opacity > 0.35) {
+            wireParts.push(`
+              <path class="wire-path wire-pulse ${pulseClass}" d="${d}" stroke="${col}" stroke-width="${strokeWidth + 0.8}" opacity="${Math.min(1, opacity + 0.12)}" />
+            `);
+          }
+
+          if (showLabel && labelPt && conn.label) {
+            const textLen = conn.label.length * 5.8 + 12;
+            const lx = Math.max(textLen / 2 + 6, Math.min(W - textLen / 2 - 12, labelPt.x));
+            const ly = labelPt.y;
+            labelParts.push(`
+              <g opacity="${Math.min(1, opacity + 0.1)}">
+                <rect class="wire-label-bg" x="${(lx - textLen / 2).toFixed(1)}" y="${(ly - 8.5).toFixed(1)}" width="${textLen.toFixed(1)}" height="17" rx="4" />
+                <text class="wire-label-text" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${col}">${conn.label}</text>
+              </g>
+            `);
+          }
+        });
+
+        diagramSvg.innerHTML = defsPart + wireParts.join("") + labelParts.join("");
+      }
+
+      /* =====================================================================
+         11. EVENT WIRING
+         ===================================================================== */
+      // Domain lens buttons
+      document.querySelectorAll("#domain-switcher .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setDomain(btn.dataset.domain));
+      });
+
+      // Flow filter buttons
+      document.querySelectorAll("#flow-switcher .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setFlow(btn.dataset.flow));
+      });
+
+      // Survival mode buttons
+      document.querySelectorAll("#survival-switcher .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setSurvival(btn.dataset.survival, true));
+      });
+
+      // Runway slider
+      runwaySlider.addEventListener("input", () => {
+        state.runwayDays = Number(runwaySlider.value);
+        const derivedMode = runwayToMode(state.runwayDays);
+        setSurvival(derivedMode, false);
+      });
+
+      // Posture inline switch inside Fleet Dashboard card
+      document.querySelectorAll("#posture-switch .posture-pill").forEach((pill) => {
+        const activate = (ev) => {
+          ev.stopPropagation();
+          setPosture(pill.dataset.posture);
+          selectNode("fleet-dashboard");
+        };
+        pill.addEventListener("click", activate);
+        pill.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            activate(ev);
+          }
+        });
+      });
+
+      // Diagram node clicks & hover highlights
+      document.querySelectorAll("[data-node]").forEach((el) => {
+        const id = el.dataset.node;
+        el.addEventListener("click", () => selectNode(id));
+        el.addEventListener("mouseenter", () => {
+          state.hoveredNode = id;
+          drawWires();
+        });
+        el.addEventListener("mouseleave", () => {
+          state.hoveredNode = null;
+          drawWires();
+        });
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (ev) => {
+        if (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA") return;
+        if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        const k = ev.key.toLowerCase();
+        if (k === "1") setDomain("generic");
+        else if (k === "2") setDomain("trading");
+        else if (k === "3") setDomain("commerce");
+        else if (k === "4") setDomain("affiliate");
+        else if (k === "5") setDomain("microapi");
+        else if (k === "a") setFlow("all");
+        else if (k === "c") setFlow("control");
+        else if (k === "d") setFlow("data");
+        else if (k === "e") setFlow("economic");
+        else if (k === "g") setSurvival("GROWTH", true);
+        else if (k === "v") setSurvival("CONSERVATION", true);
+        else if (k === "h") setSurvival("HIBERNATE", true);
+        else if (k === "t") applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      // Responsive SVG redraw
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(() => requestAnimationFrame(drawWires));
+        ro.observe(diagramShell);
+      }
+      window.addEventListener("resize", () => requestAnimationFrame(drawWires));
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

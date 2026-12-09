@@ -2,15 +2,17 @@
 
 A standalone, zero-dependency interactive system architecture diagram for a **Multi-Domain Self-Sustaining Agent (SSA)** platform.
 
-**Live GitHub Pages URL:** https://balajinatarajan.github.io/ssa-architecture/
+**Live Site (Elevator Pitch):** https://balajinatarajan.github.io/ssa-architecture/  
+**Interactive 4-Tier Architecture Diagram:** https://balajinatarajan.github.io/ssa-architecture/architecture.html
 
 ## Documentation
 
-| Document | Audience | Summary |
-| --- | --- | --- |
-| [Elevator Pitch](docs/elevator-pitch.md) | Executives, Investors, Partners | One-liner, 30s & 60s pitches, and domain-specific proof hooks |
-| [Business One-Pager](docs/business-one-pager.md) | Product, Business & Strategy | Problem, 4-tier solution, Closed Economic Loop, vertical unit economics & adoption path |
-| [Technical One-Pager](docs/technical-one-pager.md) | Architects & Engineers | System diagram, 6-hook `DomainPlugin` contract, Survival FSM, flow topology & security guarantees |
+| Page | Live Webpage | Markdown Source | Audience |
+| --- | --- | --- | --- |
+| **Elevator Pitch** (Index) | [index.html](https://balajinatarajan.github.io/ssa-architecture/) | [docs/elevator-pitch.md](docs/elevator-pitch.md) | Executives, Investors, Partners |
+| **Interactive Architecture** | [architecture.html](https://balajinatarajan.github.io/ssa-architecture/architecture.html) | — | All (Interactive 4-Tier Diagram) |
+| **Business One-Pager** | [business-one-pager.html](https://balajinatarajan.github.io/ssa-architecture/business-one-pager.html) | [docs/business-one-pager.md](docs/business-one-pager.md) | Product, Business & Strategy |
+| **Technical One-Pager** | [technical-one-pager.html](https://balajinatarajan.github.io/ssa-architecture/technical-one-pager.html) | [docs/technical-one-pager.md](docs/technical-one-pager.md) | Architects & Engineers |
 
 ## Architecture Overview
 

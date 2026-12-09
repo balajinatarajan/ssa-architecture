@@ -1,6 +1,6 @@
 # Business One-Pager — Multi-Domain Self-Sustaining Agent (SSA) Platform
 
-> **Interactive Architecture:** [balajinatarajan.github.io/ssa-architecture](https://balajinatarajan.github.io/ssa-architecture/) | **Companion Docs:** [Elevator Pitch](elevator-pitch.md) · [Technical One-Pager](technical-one-pager.md)
+> **Interactive Architecture:** [balajinatarajan.github.io/ssa-architecture/architecture.html](https://balajinatarajan.github.io/ssa-architecture/architecture.html) | **Companion Docs:** [Elevator Pitch](elevator-pitch.md) · [Technical One-Pager](technical-one-pager.md)
 
 ---
 

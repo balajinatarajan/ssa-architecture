@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical One-Pager — Multi-Domain SSA Platform</title>
+  <meta name="description" content="Technical One-Pager for the Multi-Domain Self-Sustaining Agent (SSA) Platform: 4-tier architecture, 6-hook DomainPlugin contract, Treasury & Survival FSM, flows, and security guarantees." />
+  <style>
+    :root {
+      --bg-page: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-surface-subtle: #f0f2f5;
+      --bg-control: #eef0f4;
+      --bg-code: #f4f6f8;
+
+      --text-primary: #11161f;
+      --text-secondary: #4a5568;
+      --text-muted: #6b7688;
+
+      --border-subtle: #e4e7ee;
+      --border-default: #d4d9e3;
+      --border-strong: #9aa5b8;
+
+      --accent-data: #0d9488;
+      --accent-control: #2563eb;
+      --accent-economic: #059669;
+
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0c0f13;
+      --bg-surface: #13171e;
+      --bg-surface-subtle: #191f28;
+      --bg-control: #1a2029;
+      --bg-code: #0f1319;
+
+      --text-primary: #edf1f7;
+      --text-secondary: #a2aebf;
+      --text-muted: #768396;
+
+      --border-subtle: #202733;
+      --border-default: #2b3444;
+      --border-strong: #4a576c;
+
+      --accent-data: #2dd4bf;
+      --accent-control: #60a5fa;
+      --accent-economic: #34d399;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .site-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 14px;
+      border-left: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-subtle);
+    }
+
+    .nav-link[aria-current="page"] {
+      color: var(--text-primary);
+      background: var(--bg-control);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .page-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    .doc-surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 36px 42px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .doc-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-data);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 24px;
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .lead strong { color: var(--text-primary); font-weight: 600; }
+
+    h2 {
+      margin: 30px 0 12px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    p { margin: 0 0 12px; color: var(--text-secondary); }
+    p strong { color: var(--text-primary); font-weight: 600; }
+
+    ul, ol {
+      margin: 8px 0 16px;
+      padding-left: 20px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    li strong { color: var(--text-primary); font-weight: 600; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text-primary);
+    }
+
+    pre {
+      margin: 12px 0 18px;
+      padding: 16px 18px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.52;
+      overflow-x: auto;
+      color: var(--text-primary);
+    }
+
+    .cta-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-control);
+      text-decoration: none;
+    }
+
+    .cta-inline:hover { text-decoration: underline; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-surface-subtle);
+      color: var(--text-primary);
+      font-weight: 650;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      padding: 12px 14px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    td:first-child { color: var(--text-primary); font-weight: 600; white-space: nowrap; }
+
+    .page-footer {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .footer-links a { color: var(--text-secondary); text-decoration: none; }
+    .footer-links a:hover { color: var(--text-primary); text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .header-inner { flex-wrap: wrap; }
+      .site-nav { padding-left: 0; border-left: none; }
+      .doc-surface { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="brand-title" href="./">SSA Platform</a>
+        <nav class="site-nav" aria-label="Documentation navigation">
+          <a class="nav-link" href="./">Elevator Pitch</a>
+          <a class="nav-link" href="architecture.html">Interactive Architecture</a>
+          <a class="nav-link" href="business-one-pager.html">Business One-Pager</a>
+          <a class="nav-link" href="technical-one-pager.html" aria-current="page">Technical One-Pager</a>
+        </nav>
+      </div>
+      <div class="header-actions">
+        <a class="icon-btn" href="https://github.com/balajinatarajan/ssa-architecture" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light or dark theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <article class="doc-surface">
+      <div class="doc-kicker">Technical One-Pager</div>
+      <h1>Multi-Domain Self-Sustaining Agent (SSA) Platform</h1>
+      <p class="lead">
+        Decouples <strong>fleet governance</strong> (Tier 1), <strong>domain-agnostic runtime &amp; financial homeostasis</strong> (Tier 2), <strong>pluggable domain execution</strong> (Tier 3), and <strong>sandboxed infrastructure &amp; payment rails</strong> (Tier 4).
+        <a class="cta-inline" href="architecture.html">Open Interactive 4-Tier Diagram &rarr;</a>
+      </p>
+
+      <h2>4-Tier System Architecture</h2>
+      <pre>┌──────────────────────────────────────────────────────────────────────────────┐
+│ TIER 1 · FLEET CONTROL PLANE                                                 │
+│ [Fleet Dashboard &amp; Kill Switch]  [Observability &amp; Cost Ledger]  [Shared DB]  │
+│  dry_run | shadow | live          Langfuse / LangSmith (OTel)    Supabase +  │
+│  Global halt &amp; posture control    Per-step token &amp; tool cost     pgvector    │
+│                                                                  (agent_id)  │
+└───────────────────┬──────────────────────────▲───────────────────────▲───────┘
+                    │ Control                  │ Traces / Burn         │ RLS
+┌───────────────────▼──────────────────────────┴───────────────────────▼───────┐
+│ TIER 2 · SHARED SSA CORE KERNEL                                              │
+│ [Heartbeat &amp;  ] [Model Router   ] [Memory &amp;      ] [Policy &amp;    ] [Treasury &amp;│
+│ [Scheduler    ] [small↔frontier ] [Adaptation    ] [Guardrails  ] [Survival  │
+│  Lease locks     Budget-aware      pgvector +       Hard caps,     GROWTH /  │
+│  Survival tick   Escalation        Playbooks        Allowlists     CONSERV. /│
+│                                                     Approval gate  HIBERNATE │
+└───────┬─────────────────┬────────────────▲───────────────┬─────────────▲──┬──┘
+        │ Wake            │ Infer / Recall │ Feedback      │ Gate        │  │
+┌───────▼─────────────────▼────────────────┴───────────────▼─────────────┼──┼──┐
+│ TIER 3 · 6 PLUGGABLE DomainPlugin HOOKS                                │  │  │
+│ [1. sense()] → [2. propose()] → [3. verify()] → [4. execute()]         │  │  │
+│                                                      │                 │  │  │
+│                    [6. evaluate()] ◀── [5. collect()]◀┘                │  │  │
+└───────▲──────────────────────────────────────┬─────────────────────────┼──┼──┘
+        │ Signals                              │ Settlement              │  │
+┌───────┴──────────────────────────────────────▼─────────────────────────┴──▼──┐
+│ TIER 4 · ISOLATED DOMAIN WORKER &amp; EXTERNAL RAILS     CLOSED ECONOMIC LOOP    │
+│ [Domain Tools &amp; MCP Servers]  [Per-Agent Wallet / Rail]  [LLM Gateway &amp;      │
+│  Sandboxed worker (gVisor/     x402 USDC smart wallet     Cloud Compute]     │
+│  Firecracker), egress list     Stripe Connect / Issuing   Auto-funded pool   │
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+
+      <h2>Core Interfaces &amp; Contracts</h2>
+      <h3>1. The 6-Hook <code>DomainPlugin</code> Interface (Tier 3)</h3>
+      <pre>interface DomainPlugin&lt;TState, TAction&gt; {
+  sense(ctx: AgentContext): Promise&lt;ObservationDelta&lt;TState&gt;&gt;;
+  propose(obs: ObservationDelta&lt;TState&gt;, mem: PlaybookMatch[]): Promise&lt;ActionProposal&lt;TAction&gt;[]&gt;;
+  verify(proposals: ActionProposal&lt;TAction&gt;[], policy: PolicyEngine): Promise&lt;VerifiedAction&lt;TAction&gt;[]&gt;;
+  execute(action: VerifiedAction&lt;TAction&gt;, posture: "dry_run" | "shadow" | "live"): Promise&lt;ExecutionReceipt&gt;;
+  collect(receipts: ExecutionReceipt[]): Promise&lt;RevenueSettlement&gt;;
+  evaluate(p: ActionProposal&lt;TAction&gt;, r: ExecutionReceipt, s: RevenueSettlement): Promise&lt;AdaptationUpdate&gt;;
+}</pre>
+
+      <h3>2. Treasury &amp; Survival Finite State Machine (Tier 2)</h3>
+      <pre>type SurvivalMode = "GROWTH" | "CONSERVATION" | "HIBERNATE";
+
+interface TreasuryState {
+  agent_id: string;
+  liquid_reserve_usd: number;
+  daily_burn_usd: number;          // Metered LLM + compute + rail fees
+  daily_inflow_usd: number;        // Cleared settlements from 5. collect()
+  runway_days: number;             // Hysteresis-buffered runway estimate
+  mode: SurvivalMode;
+  auto_fund_threshold_usd: number;
+}</pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th><code>GROWTH</code> (&gt; 45d)</th>
+              <th><code>CONSERVATION</code> (10&ndash;45d)</th>
+              <th><code>HIBERNATE</code> (&lt; 10d)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Heartbeat Cadence</td>
+              <td><code>30s</code> + event wakes</td>
+              <td><code>5m</code> revenue-bearing wakes</td>
+              <td><code>6h</code> keepalive balance poll</td>
+            </tr>
+            <tr>
+              <td>Model Router Mix</td>
+              <td><code>~65%</code> frontier / <code>~35%</code> small</td>
+              <td><code>~15%</code> frontier / <code>~85%</code> small + cache</td>
+              <td>Suspended (deterministic rules only)</td>
+            </tr>
+            <tr>
+              <td>Policy Spend Cap</td>
+              <td><code>100%</code> baseline ceiling</td>
+              <td><code>35%</code> ceiling + lower approval gate</td>
+              <td><code>0%</code> outbound outflow (read-only)</td>
+            </tr>
+            <tr>
+              <td>Hook Posture</td>
+              <td>All 6 hooks active</td>
+              <td>High-ROI playbooks; exploration throttled</td>
+              <td><code>propose()</code> &amp; <code>execute()</code> paused; <code>collect()</code> passive</td>
+            </tr>
+            <tr>
+              <td>Compute Auto-Fund</td>
+              <td>Proactive top-ups from surplus</td>
+              <td>Essential credits only</td>
+              <td>Paused; workers scale to zero</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Data, Control &amp; Economic Flows</h2>
+      <ol>
+        <li><strong>Control Flow:</strong> <code>Fleet Dashboard</code> &rarr; <code>Policy Engine</code> &amp; <code>Heartbeat</code> (enforcing <code>dry_run | shadow | live</code> and emergency halt); <code>Treasury Engine</code> &rarr; <code>Heartbeat</code>, <code>Model Router</code>, and <code>Policy Engine</code>; <code>Policy Engine</code> &rarr; <code>3. verify()</code> &rarr; <code>4. execute()</code> &rarr; <code>Domain Tools &amp; MCP</code>.</li>
+        <li><strong>Data &amp; Adaptation Flow:</strong> <code>Domain Tools</code> &rarr; <code>1. sense()</code> &rarr; <code>2. propose()</code> (via <code>Model Router</code> + <code>Memory Store</code> backed by <code>Supabase pgvector</code>) &rarr; <code>6. evaluate()</code> &rarr; ground-truth ROI updates to <code>Memory Store</code> and OpenTelemetry traces to <code>Observability &amp; Cost Ledger</code> (<code>Langfuse / LangSmith</code>).</li>
+        <li><strong>Closed Economic Loop:</strong> <code>5. collect()</code> settles cleared revenue into the <strong>Isolated Per-Agent Wallet</strong> (<code>x402 USDC</code> / <code>Stripe Connect</code>) &rarr; emits verified inflow to <strong>Treasury &amp; Survival Engine</strong> &rarr; triggers <strong>Auto-Fund Compute &amp; LLM</strong> transfer to <strong>LLM Gateway &amp; Cloud Compute</strong> &rarr; streams metered consumption back to the <strong>Observability &amp; Cost Ledger</strong>.</li>
+      </ol>
+
+      <h2>Security, Isolation &amp; Reliability Guarantees</h2>
+      <ul>
+        <li><strong>Multi-Tenant Partitioning:</strong> <code>Supabase Postgres + pgvector</code> tables are partitioned by <code>agent_id</code> with Row-Level Security (RLS) via per-agent scoped JWTs; append-only tables preserve immutable audit and ledger records.</li>
+        <li><strong>Non-Bypassable Policy Firewall:</strong> <code>Policy &amp; Guardrails Engine</code> runs deterministic compiled code outside LLM context; <code>4. execute()</code> requires a signed <code>VerifiedAction</code> token issued by <code>3. verify()</code>.</li>
+        <li><strong>Sandboxed Execution &amp; Custody:</strong> Domain MCP tools execute inside isolated containers (<code>gVisor</code> / <code>Firecracker</code>) with strict egress allowlists and proxy-injected credentials; signing occurs in a segregated KMS/enclave with on-rail velocity caps.</li>
+        <li><strong>Idempotency &amp; Fail-Closed Leases:</strong> Distributed lease locks prevent overlapping cycles; deterministic idempotency keys prevent duplicate orders; loss of Control Plane lease fails closed into <code>dry_run</code>.</li>
+        <li><strong>Zero Unattributed Spend:</strong> LLM Gateway enforces mandatory <code>agent_id</code> + <code>trace_id</code> headers and hard prepaid credit cutoffs so no agent can accrue unbacked compute or inference debt.</li>
+      </ul>
+    </article>
+
+    <footer class="page-footer">
+      <span>Multi-Domain Self-Sustaining Agent (SSA) Platform &middot; Technical One-Pager</span>
+      <div class="footer-links">
+        <a href="./">Elevator Pitch</a>
+        <a href="architecture.html">Interactive Diagram</a>
+        <a href="business-one-pager.html">Business One-Pager</a>
+        <a href="https://github.com/balajinatarajan/ssa-architecture/blob/main/docs/technical-one-pager.md" target="_blank" rel="noopener noreferrer">Markdown Source</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const btn = document.getElementById("theme-toggle");
+      const label = document.getElementById("theme-label");
+      const sun = document.getElementById("theme-icon-sun");
+      const moon = document.getElementById("theme-icon-moon");
+
+      function applyTheme(theme) {
+        htmlEl.setAttribute("data-theme", theme);
+        const isDark = theme === "dark";
+        label.textContent = isDark ? "Light" : "Dark";
+        sun.style.display = isDark ? "block" : "none";
+        moon.style.display = isDark ? "none" : "block";
+        try { localStorage.setItem("ssa-arch-theme", theme); } catch (_) {}
+      }
+
+      let saved = null;
+      try { saved = localStorage.getItem("ssa-arch-theme"); } catch (_) {}
+      if (saved === "light" || saved === "dark") {
+        applyTheme(saved);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        applyTheme("dark");
+      } else {
+        applyTheme("light");
+      }
+
+      btn.addEventListener("click", () => {
+        applyTheme(htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+    })();
+  </script>
+</body>
+</html>
